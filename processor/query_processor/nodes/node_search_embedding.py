@@ -4,6 +4,7 @@ import sys
 from common.config.milvus_config import milvus_config
 from common.logging.logger import logger, node_log, step_log
 from processor.query_processor.state import QueryGraphState
+from utils.clients.milvus_expr_builder import build_milvus_filter
 from utils.clients.milvus_utils import create_hybrid_search_requests, hybrid_search, get_milvus_client
 from utils.lm.embedding_utils import generate_embeddings
 from utils.task_utils import add_done_task,add_running_task
@@ -11,63 +12,88 @@ from utils.task_utils import add_done_task,add_running_task
 
 @step_log("step_1_validate_and_get_data")
 def step_1_validate_and_get_data(state):
-    # 从状态中获取item_names
-    # 从状态中获取rewritten_query
-    item_names = state.get("item_names")
+    """
+    获取并校验检索所需参数
+
+    - rewritten_query 为空：无法向量化，交由节点降级返回空召回（不抛 ValueError）；
+    - item_names 为空：允许！此时只按 tenant + ACL 过滤检索全量可见切片，
+      绝不能因此抛异常中断主问答链路（实体未锁定时依然要能召回）。
+    """
+    item_names = state.get("item_names") or []
     rewritten_query = state.get("rewritten_query")
 
-    # 合法性校验
-    if (not item_names) or (not rewritten_query):
-        logger.warning(f"item_names或者rewritten_query为空，item_names={item_names}, rewritten_query={rewritten_query}")
-        raise ValueError(f"item_names或者rewritten_query为空,业务无法继续,提前终止!")
+    if not rewritten_query:
+        logger.warning(f"rewritten_query为空，向量检索将降级为空召回，rewritten_query={rewritten_query}")
+    if not item_names:
+        logger.info("item_names为空，向量检索仅按 tenant_id + is_active + ACL 过滤（不做商品名收敛）")
 
     return item_names, rewritten_query
 
 
 @step_log("step_2_select_chunks_in_milvus")
-def step_2_select_chunks_in_milvus(item_names:list[str], rewritten_query):
+def step_2_select_chunks_in_milvus(item_names:list[str], rewritten_query, tenant_id=None, user_roles=None):
     """
         向量化搜索
-    :param item_names:
-    :param rewritten_query:
-    :return:   real_response  list[{id:xx,distance:xxx,entity:{}},{},{}]
+    :param item_names:              商品名列表，可为空（为空时不拼入 item_name 条件）
+    :param rewritten_query:         重写后的问题
+    :param tenant_id:               租户标识（state["tenant_id"]）
+    :param user_roles:              用户角色集合（state["user_roles"]）
+    :return:   real_response  list[{id:xx,distance:xxx,entity:{}},{},{}]；任何异常降级为空列表
     """
-    # 生成向量数据
-    result = generate_embeddings([rewritten_query])
-    dense_vector = result.get("dense")[0]
-    sparse_vector = result.get("sparse")[0]
-
-    # 拼接过滤条件
-    expr = f"item_name in {item_names}"
-    # 封装AnnSearchRequest列表
-    reqs_list = create_hybrid_search_requests(
-        dense_vector=dense_vector,
-        sparse_vector=sparse_vector,
-        expr=expr
-    )
-
-    # 执行混合检索
-    response = hybrid_search(
-        client = get_milvus_client(),
-        collection_name= milvus_config.chunks_collection,
-        reqs= reqs_list,
-        ranker_weights=(0.5,0.5),
-        norm_score=True,
-        output_fields=[
-            "chunk_id",
-            "content",
-            "title",
-            "parent_title",
-            "file_title",
-            "item_name",
-            "part"
-        ]
-    )
-
-    if not response:
+    if not rewritten_query:
         return []
 
-    return response[0]
+    try:
+        # 生成向量数据
+        result = generate_embeddings([rewritten_query])
+        dense_vector = result.get("dense")[0]
+        sparse_vector = result.get("sparse")[0]
+
+        # ACL 前置过滤表达式：tenant_id + is_active + access_roles 在 ANN 最底层生效，
+        # 统一走 builder，严禁手写 f-string 拼接用户输入；item_names 为空时自动省略商品条件
+        expr = build_milvus_filter(
+            tenant_id=tenant_id,
+            user_roles=user_roles,
+            item_names=item_names,
+            only_active=True,
+        )
+        logger.debug(f"node_search_embedding 最终 Milvus 过滤表达式：{expr}")
+
+        # 封装AnnSearchRequest列表
+        reqs_list = create_hybrid_search_requests(
+            dense_vector=dense_vector,
+            sparse_vector=sparse_vector,
+            expr=expr
+        )
+
+        # 执行混合检索
+        response = hybrid_search(
+            client = get_milvus_client(),
+            collection_name= milvus_config.chunks_collection,
+            reqs= reqs_list,
+            ranker_weights=(0.5,0.5),
+            norm_score=True,
+            output_fields=[
+                "chunk_id",
+                "content",
+                "title",
+                "parent_title",
+                "parent_id",
+                "file_title",
+                "item_name",
+                "part"
+            ]
+        )
+
+        if not response:
+            return []
+
+        return response[0]
+    except Exception as e:
+        # 单一检索通道失败必须降级为空召回，严禁抛异常中断主问答链路
+        logger.error(f"node_search_embedding 向量检索失败，已降级为空召回：{e}", exc_info=True)
+        return []
+
 
 @step_log("step_3_after_deal_milvus_result")
 def step_3_after_deal_milvus_result(real_response):
@@ -80,7 +106,9 @@ def step_3_after_deal_milvus_result(real_response):
     embedding_chunks: list[dict] = []
     if real_response:
         for item in real_response:
-            chunk = item.get("entity")
+            chunk = item.get("entity") or {}
+            if not chunk:
+                continue
             chunk["score"] = item.get("distance")
             chunk["type"] = "milvus"
             embedding_chunks.append(chunk)
@@ -98,7 +126,12 @@ def node_search_embedding(state:QueryGraphState):
     # TODO 2. 从状态中获取数据并进行校验
     item_names, rewritten_query = step_1_validate_and_get_data(state)
     # TODO 3. 向量化搜索
-    real_response: list[dict] = step_2_select_chunks_in_milvus(item_names, rewritten_query)
+    real_response: list[dict] = step_2_select_chunks_in_milvus(
+        item_names,
+        rewritten_query,
+        tenant_id=state.get("tenant_id"),
+        user_roles=state.get("user_roles"),
+    )
     # TODO 4. 格式化数据
     embedding_chunks = step_3_after_deal_milvus_result(real_response)
     # TODO 5. 将节点加入到已完成列表

@@ -38,6 +38,8 @@ _NODE_NAME_TO_CN: Dict[str, str] = {
     "END": "处理完成",
     # --- Query 流程节点（kb/query_process/main_graph.py）---
     "node_item_name_confirm": "确认问题产品",
+    "node_intent_router": "意图路由与缓存",
+    "node_query_expand_retry": "反思重检",
     "node_answer_output": "生成答案",
     "node_rerank": "重排序",
     "node_rrf": "倒排融合",

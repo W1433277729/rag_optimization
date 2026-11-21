@@ -40,6 +40,5 @@ url = "https://pypi.tuna.tsinghua.edu.cn/simple"
 #url = "https://mirrors.aliyun.com/pypi/simple"
 default = true
 
-# 过滤Linux专属依赖
+# 跨平台依赖解析：不锁定操作系统与 CPU 架构，各主流平台均可安装
 [tool.uv]
-required-environments = "sys_platform == 'win32' and platform_machine == 'AMD64'"

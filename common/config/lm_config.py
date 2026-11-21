@@ -22,5 +22,6 @@ lm_config = LLMConfig(
     api_key=os.getenv("OPENAI_API_KEY"),
     vl_model=os.getenv("VL_MODEL"),
     llm_model=os.getenv("LLM_DEFAULT_MODEL"),
-    llm_temperature=float(os.getenv("LLM_DEFAULT_TEMPERATURE"))
+    # 温度默认 0.1：未配置或配置为空时不再抛 TypeError/ValueError，保证进程可启动
+    llm_temperature=float(os.getenv("LLM_DEFAULT_TEMPERATURE") or "0.1")
 )

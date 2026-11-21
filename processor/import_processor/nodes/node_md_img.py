@@ -221,6 +221,8 @@ def node_md_img(state: ImportGraphState) -> ImportGraphState:
     # 判断是否有图片，如果md中没有图片，后续的所有操作，都不需要做了
     if (not md_images_dir_obj.is_dir()) or len(list(md_images_dir_obj.iterdir()))==0:
         logger.info(f"{md_path_obj}对应的md,没有图片内容,无需后续处理,直接跳出!!")
+        # 注意：提前返回也必须结清任务状态，否则前端进度条会永久停留在「运行中」导致状态卡死
+        add_done_task(state.get("task_id"), "node_md_img")
         return state
     # TODO 3. 获取图片信息以及上下文   list[tuple[图片名,图片地址,tuple[上文,下文]]]
     image_info_list: list[tuple[str,str,tuple[str,str]]] =  step_2_scan_images(md_content, md_images_dir_obj)

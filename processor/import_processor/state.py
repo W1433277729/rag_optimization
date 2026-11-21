@@ -29,6 +29,14 @@ class ImportGraphState(TypedDict):
     # --- 数据库相关 ---
     embeddings_content: list
 
+    # --- 企业级多租户 / ACL / 版本治理（V2.1 新增）---
+    tenant_id: str          # 租户（部门）标识，入库全链路强制隔离维度
+    access_roles: list[str]  # 可访问该文档的角色白名单（始终包含 public）
+    doc_hash: str           # 原始文件字节 SHA-256，用于入口前置去重
+    doc_version: str        # 本次入库版本号（uuid hex），用于无空窗热切换
+    skip_import: bool       # True 表示文件未变化，入口节点后直接短路至 END
+    parent_docs: list       # 父级章节/整表文档块（Small-to-Big 召回用）
+
 graph_default_state: ImportGraphState = {
     "task_id": "",
     "is_pdf_read_enabled": False,
@@ -42,6 +50,12 @@ graph_default_state: ImportGraphState = {
     "chunks": [],
     "item_name": "",
     "embeddings_content": [],
+    "tenant_id": "default",
+    "access_roles": ["public"],
+    "doc_hash": "",
+    "doc_version": "",
+    "skip_import": False,
+    "parent_docs": [],
 }
 
 

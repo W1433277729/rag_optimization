@@ -102,6 +102,8 @@ def fetch_chunks_by_chunk_ids(
                 logger.warning(f"Milvus get方法查询失败，将回退至query方法：{str(e)}")
 
         # 方式2：get方法失败，回退使用filter过滤查询
+        # 安全说明：此处仅拼接经 _coerce_int64_ids 强转为 int 的主键，绝无用户字符串参与，
+        # 不存在表达式注入面（租户/角色/商品名等用户可控条件一律走 milvus_expr_builder）
         try:
             expr = f"chunk_id in [{', '.join(str(x) for x in batch)}]"
             q = client.query(collection_name=collection_name, filter=expr, output_fields=output_fields)
@@ -113,8 +115,12 @@ def fetch_chunks_by_chunk_ids(
     return results
 
 
+# 粗排默认召回条数：粗排阶段多召回，给精排（Cross-Encoder）留足重排空间，避免上游截断造成漏召回
+DEFAULT_RECALL_LIMIT: int = 20
+
+
 def create_hybrid_search_requests(dense_vector, sparse_vector, dense_params=None, sparse_params=None, expr=None,
-                                  limit=5):
+                                  limit=DEFAULT_RECALL_LIMIT):
     """
     构建Milvus混合搜索请求对象
     分别创建稠密/稀疏向量的搜索请求，用于后续混合搜索融合
@@ -122,8 +128,9 @@ def create_hybrid_search_requests(dense_vector, sparse_vector, dense_params=None
     :param sparse_vector: 文本生成的稀疏向量
     :param dense_params: 稠密向量搜索参数，默认使用余弦相似度
     :param sparse_params: 稀疏向量搜索参数，默认使用内积相似度
-    :param expr: 搜索过滤表达式，用于精准筛选数据
-    :param limit: 单向量搜索返回结果数量，默认5
+    :param expr: 搜索过滤表达式（必须由 utils.clients.milvus_expr_builder.build_milvus_filter 构建，
+                 强制携带 tenant_id 与 is_active，禁止在此处手写拼接）
+    :param limit: 单向量搜索返回结果数量，默认20（粗排扩容）
     :return: 搜索请求列表，包含[dense_req, sparse_req]
     """
     # 稠密向量默认搜索参数：余弦相似度（COSINE），适配BGE-M3稠密向量并与建库参数保持一致
@@ -154,8 +161,8 @@ def create_hybrid_search_requests(dense_vector, sparse_vector, dense_params=None
     return [dense_req, sparse_req]
 
 
-def hybrid_search(client, collection_name, reqs, ranker_weights=(0.5, 0.5), norm_score=False, limit=5,
-                  output_fields=None, search_params=None):
+def hybrid_search(client, collection_name, reqs, ranker_weights=(0.5, 0.5), norm_score=False,
+                  limit=DEFAULT_RECALL_LIMIT, output_fields=None, search_params=None):
     """
     执行Milvus稠密+稀疏向量混合搜索
     基于WeightedRanker实现双向量搜索结果加权融合，提升检索准确性
@@ -164,10 +171,10 @@ def hybrid_search(client, collection_name, reqs, ranker_weights=(0.5, 0.5), norm
     :param reqs: 搜索请求列表，固定为[dense_req, sparse_req]
     :param ranker_weights: 加权融合权重，默认(0.5,0.5)，依次对应稠密/稀疏向量
     :param norm_score: 是否归一化评分后再融合，避免评分量级差异导致权重失效
-    :param limit: 混合搜索最终返回结果数量，默认5
+    :param limit: 混合搜索最终返回结果数量，默认20（粗排扩容）
     :param output_fields: 需要返回的字段列表，默认返回item_name
     :param search_params: 搜索参数，如ef/topk等，默认None
-    :return: 混合搜索结果列表，搜索失败返回None
+    :return: 混合搜索结果列表，搜索失败返回None（调用方必须按空结果降级，不得抛异常中断主链路）
     """
     try:
         # 初始化加权排名器：按权重融合稠密/稀疏向量的搜索结果

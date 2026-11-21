@@ -23,7 +23,26 @@ def get_sse_queue(session_id: str) -> Optional["queue.Queue"]:
     return _session_stream.get(session_id)
 
 def create_sse_queue(session_id: str) -> "queue.Queue":
-    """创建并注册一个新的 SSE 队列"""
+    """
+    创建或复用指定 session 的 SSE 队列（幂等）。
+
+    为什么必须幂等：`/query` 在主线程先建队列、`/stream/{session_id}` 的生成器会持有
+    该队列对象引用；若后台任务里再次调用本函数直接覆盖字典，生成器仍监听旧队列对象，
+    新事件写入新队列 → 事件永久丢失（典型的 SSE 竞态）。因此这里：
+    - 队列已存在：清空其中的历史残留事件，复用同一个对象（不覆盖）；
+    - 不存在：新建并注册。
+    """
+    existing = _session_stream.get(session_id)
+    if existing is not None:
+        drained = 0
+        while True:
+            try:
+                existing.get_nowait()
+                drained += 1
+            except queue.Empty:
+                break
+        print(f"[SSE] Reusing existing queue for session: {session_id} (drained {drained} stale events)")
+        return existing
     print(f"[SSE] Creating queue for session: {session_id}")
     q = queue.Queue()
     _session_stream[session_id] = q

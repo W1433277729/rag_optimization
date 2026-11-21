@@ -44,28 +44,58 @@ def health():
 
 # 定义接口接收的数据结构
 class QueryRequest(BaseModel):
-    """查询请求数据结构"""
+    """查询请求数据结构（含多租户 / ACL 透传字段）"""
     query: str = Field(..., description="查询内容")
     session_id: str = Field(None, description="会话ID")
     is_stream: bool = Field(False, description="是否流式返回")
+    # 零信任检索：入口必须把租户与角色透传到检索层，由 Milvus filter 强制前过滤
+    tenant_id: str = Field("default", description="租户（部门）标识，检索层强制隔离维度")
+    user_roles: list[str] = Field(default_factory=lambda: ["public"], description="当前用户角色列表，始终包含 public")
+
+
+def _normalize_tenant_id(tenant_id: str) -> str:
+    """租户标识归一化：空/空白回落到 default，避免生成非法 Milvus 表达式"""
+    tenant = (tenant_id or "").strip() if isinstance(tenant_id, str) else ""
+    return tenant or "default"
+
+
+def _normalize_user_roles(user_roles: list[str]) -> list[str]:
+    """
+    角色列表归一化：去空白、去重、保序，并强制包含 public。
+    目的：防止入口伪造「空角色」导致检索层 ACL 条件被绕过或为空条件。
+    """
+    normalized: list[str] = []
+    for role in (user_roles or []):
+        if not isinstance(role, str):
+            continue
+        role = role.strip()
+        if role and role not in normalized:
+            normalized.append(role)
+    if "public" not in normalized:
+        normalized.append("public")
+    return normalized
+
 
 # 执行查询图流程
-def run_query_graph(session_id: str, user_query: str, is_stream: bool = True):
-    logger.info(f"[{session_id}] 开始执行查询流程，流式模式：{is_stream}")
+def run_query_graph(session_id: str, user_query: str, is_stream: bool = True,
+                    tenant_id: str = "default", user_roles: list[str] = None):
+    logger.info(f"[{session_id}] 开始执行查询流程，流式模式：{is_stream}，租户：{tenant_id}")
     try:
         # 清除当前session_id对应的状态数据
         clear_task(session_id)
         # 判断是不是流式处理
         if is_stream:
-            # 提前创建队列
+            # 创建或复用队列（幂等：不会覆盖主线程已建队列，避免 SSE 事件丢失）
             create_sse_queue(session_id)
         # 更新全局状态为processing
         update_task_status(session_id, TASK_STATUS_PROCESSING, is_stream)
-        # 定义状态，初始化数据
+        # 定义状态，初始化数据（租户与角色必须一路透传至检索层）
         state = create_query_default_state(
             session_id=session_id,
             is_stream=is_stream,
-            original_query=user_query
+            original_query=user_query,
+            tenant_id=_normalize_tenant_id(tenant_id),
+            user_roles=_normalize_user_roles(user_roles),
         )
         # 调用图执行
         logger.info(f"查询图开始执行,传入参数:\n{json.dumps(state, indent=4, ensure_ascii=False)}")
@@ -84,6 +114,8 @@ def run_query_graph(session_id: str, user_query: str, is_stream: bool = True):
                     "image_urls": state.get("image_urls")
                 }
             )
+            # FINAL 之后必须紧跟 CLOSE，通知前端/网关主动结束连接，避免流悬挂
+            push_to_session(session_id, SSEEvent.CLOSE, {})
         return state
 
     except Exception as e:
@@ -92,25 +124,47 @@ def run_query_graph(session_id: str, user_query: str, is_stream: bool = True):
         push_to_session(session_id=session_id, event=SSEEvent.ERROR, data={
             "error": str(e)
         })
+        if is_stream:
+            # 异常同样要发 CLOSE，否则前端会一直等待流结束
+            push_to_session(session_id, SSEEvent.CLOSE, {})
+        # 非流式调用方需要拿到可安全取值的结果对象：
+        # 原逻辑此处隐式返回 None，/query 里 state.get(...) 会二次抛 AttributeError 把 500 抛给前端
+        return {
+            "session_id": session_id,
+            "original_query": user_query,
+            "answer": "",
+            "image_urls": [],
+            "error": str(e),
+        }
 
 # 用户查询接口
 @app.post("/query")
-def query(query_request: QueryRequest,background_tasks: BackgroundTasks):
+def query(query_request: QueryRequest, background_tasks: BackgroundTasks):
     user_query = query_request.query
     session_id = query_request.session_id if query_request.session_id else str(uuid.uuid4())
     is_stream = query_request.is_stream
-    logger.info(f"用户发起提问: {user_query} 关联的session_id:{session_id},流式状态:{is_stream}")
+    tenant_id = _normalize_tenant_id(query_request.tenant_id)
+    user_roles = _normalize_user_roles(query_request.user_roles)
+    logger.info(
+        f"用户发起提问: {user_query} 关联的session_id:{session_id},流式状态:{is_stream},"
+        f"租户:{tenant_id},角色:{user_roles}"
+    )
     # 判断是否是流式输出
     if is_stream:
-        # 执行后台任务
-        background_tasks.add_task(run_query_graph, session_id, user_query, is_stream)
-        logger.info(f"[{session_id}] 流式任务已提交至后台执行")
+        # 关键修复：主线程同步清空任务状态并建好 SSE 队列，再提交后台任务。
+        # 否则前端可能在后台任务建队列之前就连上 /stream（拿到 None 队列）或其他线程覆盖队列，
+        # 导致 ready/final 事件丢失的 SSE 竞态。
+        clear_task(session_id)
+        create_sse_queue(session_id)
+        # 执行后台任务（租户与角色随任务透传）
+        background_tasks.add_task(run_query_graph, session_id, user_query, is_stream, tenant_id, user_roles)
+        logger.info(f"[{session_id}] 流式任务已提交至后台执行，SSE队列已就绪")
         return {
             "message": "结果正在处理中...",
             "session_id": session_id
         }
     else:
-        state = run_query_graph(session_id, user_query, is_stream)
+        state = run_query_graph(session_id, user_query, is_stream, tenant_id, user_roles)
         done_list = get_done_task_list(session_id)
 
         return {
@@ -118,7 +172,8 @@ def query(query_request: QueryRequest,background_tasks: BackgroundTasks):
             "message": f"{session_id}已经完成问题解析!",
             "answer": state.get("answer"),
             "done_list": done_list,
-            "image_urls": state.get("image_urls", [])
+            "image_urls": state.get("image_urls", []),
+            "error": state.get("error")
         }
 
 # SE 流式推送接口

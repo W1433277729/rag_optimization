@@ -202,15 +202,18 @@ def get_recent_messages(session_id: str, limit: int = 10) -> List[Dict[str, Any]
         # 构造查询条件：仅查询指定session_id的记录
         query = {"session_id": session_id}
 
-        # 执行查询：按时间戳升序排序，限制返回条数
+        # 执行查询：按时间戳倒序取「最近N条」，再翻转为正序喂给LLM
         # find(query)：获取符合条件的游标（惰性加载，不立即查询）
-        # sort("ts", ASCENDING)：按ts字段升序（从旧到新），适配LLM上下文顺序
+        # sort("ts", DESCENDING)：先倒序，保证 limit 截取到的是最新记录
         # limit(limit)：限制返回的最大条数
         cursor = mongo_tool.chat_message.find(query).sort("ts", DESCENDING).limit(limit)
         # 将游标转为列表，触发实际数据库查询，获取所有符合条件的文档
         messages = list(cursor)
+        # 关键修复：倒序查询结果必须翻转，恢复为「从旧到新」的对话时序
+        # 否则最近N条会以最新消息开头，LLM 上下文顺序错乱
+        messages.reverse()
 
-        # 返回查询结果列表
+        # 返回查询结果列表（时间正序）
         return messages
     except Exception as e:
         # 捕获查询异常，记录错误日志

@@ -16,6 +16,7 @@ from processor.import_processor.nodes.node_document_split import node_document_s
 from processor.import_processor.nodes.node_item_name_recognition import node_item_name_recognition  # 项目名识别：从分块中提取核心项目名称（业务定制化）
 from processor.import_processor.nodes.node_bge_embedding import node_bge_embedding  # BGE向量化：将文本分块转换为向量表示（适配Milvus向量库）
 from processor.import_processor.nodes.node_import_milvus import node_import_milvus  # 导入Milvus：将向量数据写入Milvus向量数据库
+from processor.import_processor.nodes.node_import_kg import node_import_kg  # 导入知识图谱：抽取实体关系三元组并写入图谱集合
 
 
 # 初始化环境变量：必须在配置读取前执行，确保后续节点能获取到环境变量中的配置信息
@@ -38,6 +39,7 @@ workflow.add_node("node_document_split",node_document_split)
 workflow.add_node("node_item_name_recognition",node_item_name_recognition)
 workflow.add_node("node_bge_embedding",node_bge_embedding)
 workflow.add_node("node_import_milvus",node_import_milvus)
+workflow.add_node("node_import_kg",node_import_kg)
 
 
 # ===================== 3. 设置工作流入口节点 =====================
@@ -51,10 +53,23 @@ workflow.set_entry_point("node_entry")
 # 核心：根据状态中的配置项，动态决定后续执行路径，实现「PDF导入」/「MD直接导入」分支
 # 要求：接收状态对象为入参，返回「目标节点标识」或END（内置结束常量）
 def route_after_entry(state: ImportGraphState) -> str:
+    """
+    入口节点后的路由逻辑
+
+    最高优先级：原始文件 SHA-256 未变化（skip_import=True）时直接短路至 END，
+    彻底跳过 MinerU PDF 解析 / VL 图片摘要 / 文档切分 / 主体识别 / 向量化 / 入库等昂贵步骤。
+    """
+    # 1. 文件未变化 → 整条入库链路短路（前置去重，省掉全部解析与向量化算力）
+    if state.get("skip_import"):
+        return END
+
+    # 2. MD 直接导入分支
     if state.get("is_md_read_enabled"):
         return "node_md_img"
+    # 3. PDF 解析分支
     elif state.get("is_pdf_read_enabled"):
         return "node_pdf_to_md"
+    # 4. 都不支持 → 结束
     else:
         return END
 # 注册条件边：将入口节点与路由函数绑定
@@ -76,7 +91,9 @@ workflow.add_edge("node_md_img","node_document_split")
 workflow.add_edge("node_document_split","node_item_name_recognition")
 workflow.add_edge("node_item_name_recognition","node_bge_embedding")
 workflow.add_edge("node_bge_embedding","node_import_milvus")
-workflow.add_edge("node_import_milvus",END)
+# 向量入库完成后继续写入知识图谱三元组（图谱属增强通道，节点内部异常自动降级不阻塞主流程）
+workflow.add_edge("node_import_milvus","node_import_kg")
+workflow.add_edge("node_import_kg",END)
 
 
 # ===================== 6. 编译工作流为可执行对象 =====================

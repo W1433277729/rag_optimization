@@ -30,6 +30,15 @@ class QueryGraphState(TypedDict):
     is_stream: bool  # 是否流式输出标记
     image_urls: List[str]  # 答案中引用的图片链接
 
+    # --- 企业级多租户 / ACL / 路由 / 溯源（V2.1 新增）---
+    tenant_id: str  # 租户（部门）标识，全链路强制 ACL 前置过滤
+    user_roles: list[str]  # 当前用户角色，始终包含 public
+    route_mode: str  # 路由模式：fast / standard / deep_kg / cache_hit
+    query_dense_vector: list  # 用户问题稠密向量（路由缓存、向量检索、缓存回写三处复用，消除重复 Embedding）
+    kg_docs: list  # 知识图谱通道召回文档
+    retry_count: int  # Agentic 反思重检次数（<1 才允许重检，防止死循环）
+    citations: list  # 答案角标溯源信息 [1][2]...
+
 
 # ========================
 # 默认状态（全部为空）
@@ -48,7 +57,14 @@ query_graph_default_state: QueryGraphState = {
     "rewritten_query": "",
     "history": [],
     "is_stream": False,
-    "image_urls": []
+    "image_urls": [],
+    "tenant_id": "default",
+    "user_roles": ["public"],
+    "route_mode": "standard",
+    "query_dense_vector": [],
+    "kg_docs": [],
+    "retry_count": 0,
+    "citations": [],
 }
 
 # ========================

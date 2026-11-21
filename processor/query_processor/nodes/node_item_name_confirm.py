@@ -8,6 +8,7 @@ from langchain_core.output_parsers import JsonOutputParser
 from common.config.milvus_config import milvus_config
 from common.logging.logger import node_log, logger, step_log
 from processor.query_processor.state import QueryGraphState
+from utils.clients.milvus_expr_builder import build_milvus_filter
 from utils.clients.milvus_utils import create_hybrid_search_requests, hybrid_search, get_milvus_client
 from utils.clients.mongo_history_utils import save_chat_message, get_recent_messages
 from utils.lm.embedding_utils import generate_embeddings
@@ -89,8 +90,8 @@ def step_3_call_llm_rewritten_and_extract_itemnames(history_list, original_query
         # 在mongodb中没有当前会话对应的历史记录
         history_text = "没有有效的历史聊天记录!"
 
-    # 获取大语言模型
-    llm_model = get_llm_client()
+    # 获取大语言模型（json_mode=True：强制 response_format=json_object，保证下游 JsonOutputParser 稳定解析）
+    llm_model = get_llm_client(json_mode=True)
     # 加载提示词模版 生成提示词
     prompt_text = load_prompt("rewritten_query_and_itemnames",query = original_query,history_text=history_text)
     # 封装消息对象
@@ -118,9 +119,25 @@ def step_3_call_llm_rewritten_and_extract_itemnames(history_list, original_query
     return json_dict
 
 @step_log("step_4_select_item_names_milvus")
-def step_4_select_item_names_milvus(llm_item_names)->dict[str, list[dict]]:
+def step_4_select_item_names_milvus(llm_item_names, tenant_id=None, user_roles=None) -> dict[str, list[dict]]:
+    """
+    在 kb_item_names 集合中检索模型提取出的候选主体名（走 Early-Binding ACL 前置过滤）
+
+    :param llm_item_names: 模型抽取出的主体名列表
+    :param tenant_id: 租户标识（来自 state["tenant_id"]），为空时由 builder 回落 default
+    :param user_roles: 当前用户角色（来自 state["user_roles"]），builder 会强制加入 public
+    :return: {模型主体名: [{"item_name": xx, "score": xx}, ...]}；任何一路失败降级为空列表
+    """
     # 定义一个字典用于接收返回的结果
-    milvus_search_dict:dict[str, list[dict]] = {}
+    milvus_search_dict: dict[str, list[dict]] = {}
+    # 主体名候选列表非空校验：为空直接降级，不进入向量化与检索
+    if not llm_item_names:
+        logger.warning("step_4 收到空的候选主体名列表，跳过 kb_item_names 检索（安全降级）")
+        return milvus_search_dict
+
+    # ACL 前置过滤表达式：tenant_id + is_active + access_roles 在 ANN 最底层生效，
+    # 严禁手写 f-string；主体名集合本身无需 item_name 过滤，故 item_names 传 None
+    expr = build_milvus_filter(tenant_id=tenant_id, user_roles=user_roles)
 
     # 对模型生成的主体名进行向量化处理
     # llm_item_names [商品A,商品B]
@@ -130,43 +147,53 @@ def step_4_select_item_names_milvus(llm_item_names)->dict[str, list[dict]]:
     # }
     result = generate_embeddings(llm_item_names)
     # 对模型提取所有主体名进行遍历
-    for index,llm_item_name in enumerate(llm_item_names):
-        # 获取当前遍历出来的主体名对应的稠密向量
-        dense_vector = result.get("dense")[index]
-        # 获取当前遍历出来的主体名对应的稀疏向量
-        sparse_vector = result.get("sparse")[index]
+    for index, llm_item_name in enumerate(llm_item_names):
+        try:
+            # 获取当前遍历出来的主体名对应的稠密向量
+            dense_vector = result.get("dense")[index]
+            # 获取当前遍历出来的主体名对应的稀疏向量
+            sparse_vector = result.get("sparse")[index]
 
-        # 封装AnnSearchRequest
-        reqs_list = create_hybrid_search_requests(
-            dense_vector=dense_vector,
-            sparse_vector=sparse_vector
-        )
+            # 封装AnnSearchRequest（带 ACL 前置过滤）
+            reqs_list = create_hybrid_search_requests(
+                dense_vector=dense_vector,
+                sparse_vector=sparse_vector,
+                expr=expr
+            )
 
-        # 使用混合检索对稀疏和稠密的结果进行汇合
-        milvus_client = get_milvus_client()
-        response = hybrid_search(
-            client=milvus_client,
-            collection_name=milvus_config.item_name_collection,
-            reqs=reqs_list,
-            ranker_weights=(0.4, 0.6),
-            norm_score=True, #是否进行归一化处理
-            output_fields=["item_name"]
-        )
+            # 使用混合检索对稀疏和稠密的结果进行汇合
+            milvus_client = get_milvus_client()
+            response = hybrid_search(
+                client=milvus_client,
+                collection_name=milvus_config.item_name_collection,
+                reqs=reqs_list,
+                ranker_weights=(0.4, 0.6),
+                norm_score=True,  # 是否进行归一化处理
+                output_fields=["item_name"]
+            )
 
-        # 对混合检索返回的结果数据进行处理
-        #response       [[{id:xxx,distance:xx,entity{"item_name":xxx}},{id:xxx,distance:xx,entity{"item_name":xxx}},{},{},{}]]
-        # real_response [{id:xxx,distance:xx,entity{"item_name":xxx}},{id:xxx,distance:xx,entity{"item_name":xxx}},{},{},{}]
-        real_response = response[0]
+            # 对混合检索返回的结果数据进行处理
+            # response       [[{id:xxx,distance:xx,entity{"item_name":xxx}},{},{},{}]]
+            # real_response [{id:xxx,distance:xx,entity{"item_name":xxx}},{},{},{}]
+            real_response = (response[0] if response else None) or []
 
-        llm_item_result_list: list[dict] = []
-        # 遍历当前主体名混合检索查询结果
-        for item in real_response:
-            llm_item_result_list.append({
-                "item_name":item.get("entity").get("item_name"),
-                "score": item.get("distance")
-            })
-        # {"商品A":[{"item_name":"商品a","score":0.7},{{"item_name":"商品ab","score":0.6}}]}
-        milvus_search_dict[llm_item_name] = llm_item_result_list
+            llm_item_result_list: list[dict] = []
+            # 遍历当前主体名混合检索查询结果
+            for item in real_response:
+                entity = item.get("entity") or {}
+                item_name = entity.get("item_name")
+                if not item_name:
+                    continue
+                llm_item_result_list.append({
+                    "item_name": item_name,
+                    "score": item.get("distance")
+                })
+            # {"商品A":[{"item_name":"商品a","score":0.7},{{"item_name":"商品ab","score":0.6}}]}
+            milvus_search_dict[llm_item_name] = llm_item_result_list
+        except Exception as e:
+            # 单路主体名检索失败仅降级为空候选，绝不中断实体确认主链路
+            logger.warning(f"主体名[{llm_item_name}]的 kb_item_names 检索失败，已降级为空候选：{e}")
+            milvus_search_dict[llm_item_name] = []
     return milvus_search_dict
 
 
@@ -183,10 +210,17 @@ def step_5_select_confirmed_and_option_item_names(milvus_dict):
     """
     confirmed_list: list[str] = []
     option_list: list[str] = []
-    for llm_item_name,item_list in milvus_dict.items():
-        high_list = [item.get("item_name") for item in item_list if item.get("score")>=ITEM_NAME_CONFIRM_THRESHOLD]
+    for llm_item_name,item_list in (milvus_dict or {}).items():
+        # 分值兜底：None / 非数值统一按 0.0 处理，避免比较运算抛异常
+        def _score_of(item):
+            try:
+                return float(item.get("score") or 0.0)
+            except (TypeError, ValueError):
+                return 0.0
+
+        high_list = [item.get("item_name") for item in item_list if _score_of(item)>=ITEM_NAME_CONFIRM_THRESHOLD]
         middle_list = [item.get("item_name") for item in item_list if
-                       ITEM_NAME_CANDIDATE_THRESHOLD <= item.get("score", 0.0) < ITEM_NAME_CONFIRM_THRESHOLD]
+                       ITEM_NAME_CANDIDATE_THRESHOLD <= _score_of(item) < ITEM_NAME_CONFIRM_THRESHOLD]
         if high_list:
             # 不为空
             # 高分 -> 1
@@ -256,7 +290,12 @@ def node_item_name_confirm(state:QueryGraphState):
     confirmed_option_dict = {}
     if llm_dict.get("item_names"):
         # TODO 5.对模型生成的主体名进行向量化查询  {"商品A":[{"item_name":"商品a","score":0.7},{{"item_name":"商品ab","score":0.6}}]}
-        milvus_dict: dict[str, list[dict]] = step_4_select_item_names_milvus(llm_dict.get("item_names"))
+        # 传入租户与角色，保证 kb_item_names 检索也强制走 Tenant + ACL 前置过滤
+        milvus_dict: dict[str, list[dict]] = step_4_select_item_names_milvus(
+            llm_dict.get("item_names"),
+            tenant_id=state.get("tenant_id"),
+            user_roles=state.get("user_roles"),
+        )
         # TODO 6.封装确认和可选列表
         confirmed_option_dict: dict[str, list[str]] = step_5_select_confirmed_and_option_item_names(milvus_dict)
     # TODO 7.根据确认和可选更新状态

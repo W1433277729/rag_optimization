@@ -1,14 +1,17 @@
 import json
 import os
 import re
+import time
+import uuid
 
 from pathlib import Path
-from typing import Any
+from typing import Any, List
 
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 from common.logging.logger import logger, node_log, step_log
 from processor.import_processor.state import ImportGraphState
+from utils.clients.mongo_parent_store import save_parent_docs
 from utils.task_utils import add_running_task, add_done_task
 
 # ====================== 全局配置（可根据模型调整）======================
@@ -16,10 +19,58 @@ from utils.task_utils import add_running_task, add_done_task
 CHUNK_MAX_SIZE = 1000
 # 文本切块基准长度：单个文本块理想大小为 600 字符（兼顾语义完整性 + 检索精度）
 CHUNK_SIZE = 600
-# 文本块重叠长度：相邻块之间重叠 20 字符，保证语义不被切断、上下文连贯
+# 文本块重叠长度：相邻块之间重叠 50 字符，保证语义不被切断、上下文连贯
 CHUNK_OVERLAP = 50
 # 最小碎片阈值：低于这个长度判定为短碎片，需要尝试合并
 CHUNK_MIN = 400
+
+# ====================== 表格防腰斩配置 ======================
+# 表格单块字符上限：<= 2500 字的整表必须作为单个子块保留，严禁拆散
+TABLE_CHUNK_MAX_CHARS = 2500
+# 表格表头行数：Markdown 表格前两行（表头行 + 分隔行）必须在每个子表头中强制复制
+TABLE_HEADER_LINE_COUNT = 2
+# 表格行识别正则：以 | 开头的行视为 Markdown 表格行
+TABLE_LINE_RE = re.compile(r"^\s*\|")
+
+# 租户 / ACL 兜底基线：与 milvus_expr_builder 保持一致
+DEFAULT_TENANT = "default"
+PUBLIC_ROLE = "public"
+
+# 文本精细化切分器：600 字为目标长度，重叠 50 字，优先按段落/句号等自然边界断开
+_TEXT_SPLITTER = RecursiveCharacterTextSplitter(
+    chunk_size=CHUNK_SIZE,
+    chunk_overlap=CHUNK_OVERLAP,
+    separators=["\n\n", "\n", "。", "！", "？", "；", "，", " "],
+)
+
+
+def _safe_tenant(tenant_id) -> str:
+    """归一化租户标识：None/空串回落 default，避免生成 '<空>_<文件>...' 这类跨租户碰撞的 parent_id"""
+    tenant = str(tenant_id).strip() if tenant_id is not None else ""
+    return tenant or DEFAULT_TENANT
+
+
+def _normalize_access_roles(access_roles) -> List[str]:
+    """
+    归一化角色白名单：
+    1. 兼容 None / 逗号分隔字符串 / 可迭代对象；
+    2. 去空、去重、排序，保证同一文档每次入库的 ACL 稳定可复现；
+    3. 强制包含 public，与在线检索 array_contains_any(access_roles, ["public", ...]) 语义对齐。
+    """
+    if access_roles is None:
+        raw: List[str] = []
+    elif isinstance(access_roles, str):
+        raw = access_roles.split(",")
+    else:
+        try:
+            raw = [str(r) for r in access_roles]
+        except TypeError:
+            raw = []
+
+    cleaned = {str(r).strip() for r in raw if str(r).strip()}
+    cleaned.add(PUBLIC_ROLE)
+    return sorted(cleaned)
+
 
 @step_log("step_1_validate_get_data")
 def step_1_validate_get_data(state):
@@ -47,6 +98,18 @@ def step_1_validate_get_data(state):
     md_content = md_content.replace("\r\n", "\n").replace("\r", "\n")
 
     return md_content,file_title,md_path
+
+
+def _append_chapter(chunks: list[dict[str, Any]], title: str, lines: list[str], file_title: str) -> None:
+    """把一章的正文行落成一个章节原文块（content = 标题 + 正文，供父块与下游复用）"""
+    body = "\n".join(lines).strip("\n").strip()
+    content = f"{title}\n{body}" if body else title
+    chunks.append({
+        "title": title,
+        "content": content,
+        "file_title": file_title
+    })
+
 
 @step_log("step_2_split_document_by_title")
 def step_2_split_document_by_title(md_content:str, file_title:str)->list[dict[str, Any]]:
@@ -83,7 +146,11 @@ def step_2_split_document_by_title(md_content:str, file_title:str)->list[dict[st
         line_strip = line.strip()
 
         if not line_strip:
-            # 如果是空行，直接跳过处理逻辑
+            # 空行必须保留「一个」作为分隔符：Markdown 相邻表格之间只靠空行分隔，
+            # 若一律丢弃，两张不同的表会被误判成同一张表，导致表头复制与表格切分全部失真
+            buffer = current_content_lines if current_title else orphan_lines
+            if buffer and buffer[-1] != "":
+                buffer.append("")
             continue
 
         # 判断是不是代码标记
@@ -115,12 +182,7 @@ def step_2_split_document_by_title(md_content:str, file_title:str)->list[dict[st
                     current_content_lines = orphan_lines + current_content_lines
                     has_flushed_first_chunk = True
                     orphan_lines = []
-                full_content = f"{current_title}\n" + "\n".join(current_content_lines)
-                chunks.append({
-                    "title": current_title,
-                    "content": full_content,
-                    "file_title": file_title
-                })
+                _append_chapter(chunks, current_title, current_content_lines, file_title)
                 # 清空正文缓存区
                 current_content_lines = []
 
@@ -150,124 +212,299 @@ def step_2_split_document_by_title(md_content:str, file_title:str)->list[dict[st
             current_content_lines = orphan_lines + current_content_lines
             has_flushed_first_chunk = True
             orphan_lines = []
-        full_content = f"{current_title}\n" + "\n".join(current_content_lines)
-        chunks.append({
-            "title": current_title,
-            "content": full_content,
-            "file_title": file_title
-        })
+        _append_chapter(chunks, current_title, current_content_lines, file_title)
     elif (not current_title) and len(orphan_lines):
         chunks.append({
             "title": file_title,
-            "content": "\n".join(orphan_lines),
+            "content": "\n".join(orphan_lines).strip("\n").strip(),
             "file_title": file_title
         })
     logger.info(f"已经根据标题进行多级切块（极简稳健版），现有的块: {len(chunks)}")
     return chunks
 
 
-@step_log("_split_chunk_content")
-def _split_chunk_content(chunk)->list[dict[str, Any]]:
-    sub_chunks:list[dict[str,Any]] = []
+@step_log("split_chapter_segments")
+def split_chapter_segments(body: str) -> list[tuple[str, list[str]]]:
+    """
+    把一章正文按「表格块 / 普通正文块」切成有序片段
 
-    prefix = chunk.get("title") + "\n"
-    content = chunk.get("content")
-    deal_content = content[len(prefix):]
+    规则：
+    - 连续以 | 开头的行 → 一个完整表格块（空行或非表格行意味着表格结束，
+      两张表绝不合并，杜绝表头错位）；
+    - 其余非空行 → 普通正文块；
+    - 空行保留在正文块内部作为段落分隔，供文本切分器优先在段落边界断开。
 
-    spliter = RecursiveCharacterTextSplitter(
-        chunk_size = CHUNK_SIZE,
-        chunk_overlap= CHUNK_OVERLAP,
-        separators = ["\n\n", "\n", "。", "！", "？", "；", "，", " "]
-        # separators = ["。"]
+    :param body: 章节正文（不含标题行）
+    :return: [("table"|"text", lines)]
+    """
+    segments: list[tuple[str, list[str]]] = []
+    table_buf: list[str] = []
+    text_buf: list[str] = []
+
+    def _flush_table() -> None:
+        if table_buf:
+            segments.append(("table", list(table_buf)))
+            table_buf.clear()
+
+    def _flush_text() -> None:
+        if text_buf:
+            lines = list(text_buf)
+            # 去掉首尾空行，避免切出纯空白块
+            while lines and not lines[0].strip():
+                lines.pop(0)
+            while lines and not lines[-1].strip():
+                lines.pop()
+            if lines:
+                segments.append(("text", lines))
+            text_buf.clear()
+
+    for line in body.split("\n"):
+        if TABLE_LINE_RE.match(line):
+            # 表格行：先把累计的正文落盘，再进入表格累积
+            _flush_text()
+            table_buf.append(line.rstrip())
+        elif not line.strip():
+            # 空行：结束当前表格块（关键：相邻两张表不会被并成一张）
+            _flush_table()
+            if text_buf:
+                text_buf.append("")
+        else:
+            _flush_table()
+            text_buf.append(line)
+
+    _flush_table()
+    _flush_text()
+    return segments
+
+
+@step_log("split_table_block")
+def split_table_block(table_lines: list[str], max_chars: int = TABLE_CHUNK_MAX_CHARS) -> list[str]:
+    """
+    表格行级切分（严禁从表格中间/某一行内部切断）
+
+    策略：
+    1. 整表长度 <= max_chars：原样返回整表，作为单个子块；
+    2. 整表超长：只允许在「行边界」断开，且每个子块强制复制原表前两行表头
+       （表头行 + 分隔行），保证每个子块都是可独立理解的合法 Markdown 表格；
+    3. 单行本身超长时该行独立成块（仍带表头），绝不截断行内容。
+
+    :param table_lines: 表格全部行（含表头）
+    :param max_chars: 单块字符上限
+    :return: 表格子块文本列表
+    """
+    if not table_lines:
+        return []
+
+    whole = "\n".join(table_lines)
+    if len(whole) <= max_chars:
+        return [whole]
+
+    # 表头 = 前两行（表头行 + 分隔行）；不足两行时全量作为表头
+    header_lines = table_lines[:TABLE_HEADER_LINE_COUNT]
+    data_rows = table_lines[TABLE_HEADER_LINE_COUNT:]
+    header_text = "\n".join(header_lines)
+
+    if not data_rows:
+        # 只有表头的超长表格（极少见）：无法行级切分，原样保留，绝不动刀
+        return [whole]
+
+    pieces: list[str] = []
+    current_lines: list[str] = [header_text]
+    current_len: int = len(header_text) + 1
+
+    for row in data_rows:
+        row_len = len(row) + 1
+        # 仅当当前块已有数据行、且再放一行会超限时才断开（保证块内至少有一行数据）
+        if len(current_lines) > 1 and current_len + row_len > max_chars:
+            pieces.append("\n".join(current_lines))
+            current_lines = [header_text]
+            current_len = len(header_text) + 1
+        current_lines.append(row)
+        current_len += row_len
+
+    if len(current_lines) > 1:
+        pieces.append("\n".join(current_lines))
+
+    logger.info(
+        f"超长表格已按行切分为 {len(pieces)} 个子表，每块均复制原表前 "
+        f"{min(TABLE_HEADER_LINE_COUNT, len(header_lines))} 行表头"
     )
+    return pieces
 
-    for index,text in enumerate(spliter.split_text(deal_content),start=1) :
-        sub_chunks.append({
-            "file_title": chunk.get("file_title"),
-            "parent_title": chunk.get("title"),
-            "title": f"{chunk.get('title')}_{index}",
-            "part": index,
-            "content": prefix + text
-        })
-    return sub_chunks
 
-@step_log("_merge_chunk_content")
-def _merge_chunk_content(refine_chunks)->list[dict[str, Any]]:
-    merge_refine_chunks:list[dict[str, Any]] = []
+def _build_table_chunks(chapter_title: str, table_lines: list[str]) -> list[dict[str, Any]]:
+    """把单个表格块转成子块列表（不做任何跨表格合并）"""
+    pieces = split_table_block(table_lines)
+    total = len(pieces)
+    return [
+        {
+            "parent_title": chapter_title,
+            "title": chapter_title,
+            "content": piece,
+            "chunk_type": "table",
+            "table_part": index,
+            "table_part_total": total,
+            "is_table": True,
+        }
+        for index, piece in enumerate(pieces, start=1)
+    ]
 
-    # 核心思路：指针
-    # 每次循环用基准chunk和next_chunk进行合并(满足条件)    base_chunk = next_chunk
-    # 定义一个基准chunk，用于和下一个chunk进行比较
-    base_chunk: dict[str, Any] = None
 
-    # 对精细化切分后的所有chunk进行遍历
-    for next_chunk in refine_chunks:
+def _build_text_chunks(chapter_title: str, text_lines: list[str]) -> list[dict[str, Any]]:
+    """普通正文按 600 字切分（表格块永不进入本函数，避免表格被文本切分器腰斩）"""
+    text = "\n".join(text_lines).strip("\n").strip()
+    if not text:
+        return []
+    return [
+        {
+            "parent_title": chapter_title,
+            "title": chapter_title,
+            "content": piece,
+            "chunk_type": "text",
+            "is_table": False,
+        }
+        for piece in _TEXT_SPLITTER.split_text(text)
+    ]
+
+
+def _merge_short_text_chunks(chunks: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """
+    合并同章节内相邻的短文本块，减少碎片
+
+    严格约束：
+    - 只合并 chunk_type == "text" 的块，表格块绝不参与合并（杜绝把表格与正文拼在一起）；
+    - 合并后长度不超过 CHUNK_MAX_SIZE，避免长块向量失真。
+    """
+    merged: list[dict[str, Any]] = []
+    base_chunk: dict[str, Any] | None = None
+
+    for next_chunk in chunks:
         if base_chunk is None:
             base_chunk = next_chunk
             continue
-        # 判断长度是否小于CHUNK_MIN
-        is_too_long = len(base_chunk.get("content")) > CHUNK_MIN
-        if not is_too_long:
-            # base_chunk的内容<CHUNK_MIN
-            # 判断是不是在同一个标题下
-            is_same_parent_title = (base_chunk.get("parent_title") and base_chunk.get("parent_title") == next_chunk.get("parent_title"))
-            if is_same_parent_title:
-                # 在同一个标题下
-                # 判断base_chunk + next_chunk 内容加起来之后是否大于1000
-                base_content: str = base_chunk.get("content")
-                next_cleared_content: str = next_chunk.get("content")[len(next_chunk.get("parent_title")) + 1:]
-                is_merged_too_long = (len(base_content) + len(next_cleared_content)) > CHUNK_MAX_SIZE
-                if not is_merged_too_long:
-                    # base_chunk和next_chunk合并后不大于1000
-                    base_chunk['content'] = base_content + "\n" + next_cleared_content
-                else:
-                    merge_refine_chunks.append(base_chunk)
-                    base_chunk = next_chunk
-            else:
-                # base_chunk和next_chunk不在同一个标题下
-                merge_refine_chunks.append(base_chunk)
-                base_chunk = next_chunk
+
+        both_text = base_chunk.get("chunk_type") == "text" and next_chunk.get("chunk_type") == "text"
+        base_content = base_chunk.get("content") or ""
+        next_content = next_chunk.get("content") or ""
+        can_merge = (
+            both_text
+            and len(base_content) < CHUNK_MIN
+            and (len(base_content) + len(next_content) + 1) <= CHUNK_MAX_SIZE
+        )
+
+        if can_merge:
+            base_chunk["content"] = f"{base_content}\n{next_content}"
         else:
-            # base_chunk的内容 > CHUNK_MIN
-            merge_refine_chunks.append(base_chunk)
+            merged.append(base_chunk)
             base_chunk = next_chunk
 
-    if base_chunk:
-        merge_refine_chunks.append(base_chunk)
-    logger.info(f"完成小于400的chunk的合并,合并后的数量:{len(merge_refine_chunks)}")
-    return merge_refine_chunks
+    if base_chunk is not None:
+        merged.append(base_chunk)
+
+    logger.info(f"完成小于 {CHUNK_MIN} 的短文本块合并,合并后的数量:{len(merged)}")
+    return merged
 
 
-@step_log("step_3_refine_split_and_merge_chunks")
-def step_3_refine_split_and_merge_chunks(title_chunks)->list[dict[str, Any]]:
-    refine_chunks:list[dict[str, Any]] = []
-    # 遍历语义切分后的所有chunk
-    for chunk in title_chunks:
-        # 判断当前chunk的内容长度是不是大于了CHUNK_SIZE
-        if len(chunk.get("content")) > CHUNK_SIZE:
-            refine_chunks.extend(_split_chunk_content(chunk))
-        else:
-            refine_chunks.append(chunk)
-    logger.info(f"chunks经过超长以后向短切割处理! 切割后的数量:{len(refine_chunks)}")
-    # for chunk in refine_chunks:
-    #     logger.success(chunk)
-    
-    # 如果经过精细化切分之后，有些chunk的内容长度 < CHUNK_MIN400，那么对其进行合并，但是要求合并后大小不能超过CHUNK_MAX_SIZE 1000
-    refine_chunks = _merge_chunk_content(refine_chunks)
-    # for chunk in refine_chunks:
-    #     logger.error(chunk)
-    return refine_chunks
+@step_log("step_3_build_parent_child_chunks")
+def step_3_build_parent_child_chunks(
+        title_chunks: list[dict[str, Any]],
+        tenant_id: str,
+        access_roles: list[str],
+        file_title: str,
+        doc_version: str,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """
+    Parent-Child 父子切分（表格防腰斩）
+
+    - Parent：每个完整 H1–H6 章节（或整张表格所在的章节）生成唯一 parent_id，
+      全文存入 parent_docs，供在线检索 Small-to-Big 回捞完整上下文；
+    - Child：表格整表 <= 2500 字时单块保留；超长时按行切且每块复制原表前两行表头；
+      普通正文按 600 字切分；所有子块强制携带 parent_id / tenant_id / doc_version / access_roles。
+
+    :return: (子块列表, 父块列表)
+    """
+    child_chunks: list[dict[str, Any]] = []
+    parent_docs: list[dict[str, Any]] = []
+
+    for chapter_index, chapter in enumerate(title_chunks, start=1):
+        chapter_title = str(chapter.get("title") or file_title).strip() or file_title
+        full_content = str(chapter.get("content") or "")
+
+        # parent_id 生成规则（任务契约固定格式）：租户 + 文件名 + 版本 + 章序号
+        parent_id = f"{tenant_id}_{file_title}_{doc_version}_p{chapter_index}"
+
+        # 章节正文 = content 去掉首行标题
+        body = full_content
+        title_prefix = f"{chapter_title}\n"
+        if body.startswith(title_prefix):
+            body = body[len(title_prefix):]
+        elif body.strip() == chapter_title:
+            body = ""
+
+        chapter_chunks: list[dict[str, Any]] = []
+        has_table = False
+        for segment_type, segment_lines in split_chapter_segments(body):
+            if segment_type == "table":
+                has_table = True
+                chapter_chunks.extend(_build_table_chunks(chapter_title, segment_lines))
+            else:
+                chapter_chunks.extend(_build_text_chunks(chapter_title, segment_lines))
+
+        # 仅合并文本碎片，表格块绝对不参与合并
+        chapter_chunks = _merge_short_text_chunks(chapter_chunks)
+
+        # 统一编号 + 回填 Parent-Child / 租户 / ACL / 版本元数据
+        for part, chunk in enumerate(chapter_chunks, start=1):
+            chunk["parent_title"] = chapter_title
+            chunk["title"] = f"{chapter_title}_{part}"
+            chunk["part"] = part
+            chunk["file_title"] = file_title
+            chunk["parent_id"] = parent_id
+            chunk["tenant_id"] = tenant_id
+            chunk["doc_version"] = doc_version
+            chunk["access_roles"] = list(access_roles)
+
+        child_chunks.extend(chapter_chunks)
+
+        # 父块：完整章节原文（Small-to-Big 回捞后的替换文本）
+        parent_docs.append({
+            "parent_id": parent_id,
+            "tenant_id": tenant_id,
+            "file_title": file_title,
+            "doc_version": doc_version,
+            "parent_title": chapter_title,
+            "title": chapter_title,
+            "text": full_content,
+            "content": full_content,
+            "chunk_count": len(chapter_chunks),
+            "has_table": has_table,
+            "updated_at": time.time(),
+        })
+
+    logger.info(
+        f"Parent-Child 切分完成：章节/父块 {len(parent_docs)} 个，子块 {len(child_chunks)} 个，"
+        f"tenant={tenant_id}, doc_version={doc_version}"
+    )
+    return child_chunks, parent_docs
+
 
 @step_log("step_4_padding_chunks_metadata")
 def step_4_padding_chunks_metadata(define_chunks):
-    # 补充parent_title和part属性信息
+    """兜底补齐元数据（parent_title / part / parent_id 等），保证下游字段完整不缺失"""
     for chunk in define_chunks:
-        if "parent_title" not in chunk:
+        if not chunk.get("parent_title"):
             chunk["parent_title"] = chunk.get("title")
 
         if "part" not in chunk:
             chunk["part"] = 1
+
+        # parent_id 缺失意味着该块无法回捞父章节，必须显式告警而不是静默写入孤儿块
+        if not chunk.get("parent_id"):
+            logger.warning(f"子块缺少 parent_id，将无法 Small-to-Big 回捞：title={chunk.get('title')}")
+        if not chunk.get("doc_version"):
+            logger.warning(f"子块缺少 doc_version，无空窗热切换将无法定位版本：title={chunk.get('title')}")
     logger.info(f"完成chunks的元素补充,所有属性都完整!")
+
 
 @step_log("step_5_backup_chunks_json")
 def step_5_backup_chunks_json(define_chunks, md_path):
@@ -279,6 +516,24 @@ def step_5_backup_chunks_json(define_chunks, md_path):
     json_path_obj.write_text(json.dumps(define_chunks, ensure_ascii=False, indent=4), encoding="utf-8")
     logger.info(f"完成chunks数据的备份,备份位置:{str(json_path_obj)}")
 
+
+@step_log("step_6_persist_parent_docs")
+def step_6_persist_parent_docs(parent_docs: list[dict[str, Any]]) -> None:
+    """
+    持久化父块到 MongoDB（MongoDB 不可用时由 mongo_parent_store 内部降级，不影响向量入库）
+
+    说明：父块写入必须发生在子块向量入库之前完成，保证在线检索命中子块时一定能回捞到父章节。
+    """
+    if not parent_docs:
+        logger.warning("parent_docs 为空，跳过父块持久化")
+        return
+    try:
+        save_parent_docs(parent_docs)
+    except Exception as e:
+        # 双保险：父块存储异常绝不阻断入库主链路（子块原文仍可独立召回）
+        logger.error(f"父文档块持久化异常，已降级继续入库：{e}", exc_info=True)
+
+
 @node_log("node_document_split")
 def node_document_split(state: ImportGraphState) -> ImportGraphState:
     """
@@ -288,23 +543,36 @@ def node_document_split(state: ImportGraphState) -> ImportGraphState:
     add_running_task(state.get("task_id"),"node_document_split")
     # TODO 2. 从状态中获取数据并进行校验
     md_content, file_title, md_path = step_1_validate_get_data(state)
+
+    # 租户 / ACL / 版本：入口节点已生成，此处做缺省兜底（兼容单节点调试 / 历史任务）
+    tenant_id = _safe_tenant(state.get("tenant_id"))
+    access_roles = _normalize_access_roles(state.get("access_roles"))
+    doc_version = str(state.get("doc_version") or "").strip() or uuid.uuid4().hex[:12]
+
     # TODO 3. 根据标题进行语义切割   list[{"title":"","content":"","file_title":""}]   title:md文档的标题    file_title:文件名
     title_chunks: list[dict[str, Any]] = step_2_split_document_by_title(md_content, file_title)
 
-    # TODO 4. 精细化切割
-    define_chunks: list[dict[str, Any]] = step_3_refine_split_and_merge_chunks(title_chunks)
+    # TODO 4. Parent-Child 切分（表格防腰斩 + 全量子块携带 parent_id）
+    define_chunks, parent_docs = step_3_build_parent_child_chunks(
+        title_chunks, tenant_id, access_roles, file_title, doc_version
+    )
 
-    # TODO 5. 补充元数据信息 (parent_title,part)
+    # TODO 5. 兜底补充元数据信息 (parent_title, part, parent_id ...)
     step_4_padding_chunks_metadata(define_chunks)
-
-    # for chunk in define_chunks:
-    #     logger.success(chunk)
 
     # TODO 6. 将切割后的chunk持久化到磁盘上
     step_5_backup_chunks_json(define_chunks, md_path)
-    # TODO 7. 更新状态
+
+    # TODO 7. 父块持久化至 MongoDB（先父后子，保证 Small-to-Big 回捞无空窗）
+    step_6_persist_parent_docs(parent_docs)
+
+    # TODO 8. 更新状态
     state["chunks"] = define_chunks
-    # TODO 8. 添加到已完成列表
+    state["parent_docs"] = parent_docs
+    state["tenant_id"] = tenant_id
+    state["access_roles"] = access_roles
+    state["doc_version"] = doc_version
+    # TODO 9. 添加到已完成列表
     add_done_task(state.get("task_id"),"node_document_split")
     return state
 

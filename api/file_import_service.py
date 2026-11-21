@@ -6,7 +6,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Dict, Any
 
-from fastapi import FastAPI, HTTPException, UploadFile, File, BackgroundTasks
+from fastapi import FastAPI, HTTPException, UploadFile, File, Form, BackgroundTasks
 from starlette.middleware.cors import CORSMiddleware
 import uvicorn
 from starlette.responses import FileResponse
@@ -40,15 +40,19 @@ async def get_import_page():
         media_type="text/html"  # 显式指定媒体类型为HTML，确保浏览器正确解析
     )
 # 导入图调用--后台任务
-def run_graph_task(task_id:str,local_dir:str,local_file_path:str):
+def run_graph_task(task_id: str, local_dir: str, local_file_path: str,
+                   tenant_id: str = "default", access_roles: list = None):
     try:
         # 更新任务全局状态为：处理中
         update_task_status(task_id, TASK_STATUS_PROCESSING)
-        logger.info(f"[{task_id}] 开始执行LangGraph全流程，本地文件路径：{local_file_path}")
+        logger.info(f"[{task_id}] 开始执行LangGraph全流程，本地文件路径：{local_file_path}，租户：{tenant_id}")
         init_state = get_default_state()
         init_state["task_id"] = task_id
         init_state["local_dir"] = local_dir
         init_state["local_file_path"] = local_file_path
+        # 多租户 / ACL 透传：入库全链路强制隔离维度与角色白名单
+        init_state["tenant_id"] = tenant_id
+        init_state["access_roles"] = access_roles or ["public"]
 
         for event in kb_import_app.stream(init_state,stream_mode="updates"):
             for node_name, node_result in event.items():
@@ -62,9 +66,39 @@ def run_graph_task(task_id:str,local_dir:str,local_file_path:str):
         logger.error(f"[{task_id}] LangGraph全流程执行失败，异常信息：{str(e)}", exc_info=True)
 
 
+def _normalize_tenant_id(tenant_id: str) -> str:
+    """租户标识归一化：空/空白回落到 default，避免写入非法隔离维度"""
+    tenant = (tenant_id or "").strip() if isinstance(tenant_id, str) else ""
+    return tenant or "default"
+
+
+def _parse_access_roles(raw: str) -> list:
+    """
+    解析表单中的角色白名单（逗号分隔，兼容中文逗号）。
+    去空白、去重、保序，并强制包含 public，防止入库文档出现空 ACL 或不可见。
+    """
+    normalized: list = []
+    for role in (raw or "").replace("，", ",").split(","):
+        role = role.strip()
+        if role and role not in normalized:
+            normalized.append(role)
+    if "public" not in normalized:
+        normalized.append("public")
+    return normalized
+
+
 # 上传文件接口
 @app.post("/upload")
-async def upload_file(files: list[UploadFile],background_tasks: BackgroundTasks):
+async def upload_file(
+    files: list[UploadFile],
+    background_tasks: BackgroundTasks,
+    tenant_id: str = Form("default"),
+    access_roles: str = Form("public"),
+):
+    # 租户与角色白名单：从表单透传入库状态，实现文档级 ACL
+    safe_tenant = _normalize_tenant_id(tenant_id)
+    roles = _parse_access_roles(access_roles)
+
     # 构建存储路径
     # 获取日期字符串
     today_str = datetime.now().strftime("%Y%m%d")
@@ -96,9 +130,13 @@ async def upload_file(files: list[UploadFile],background_tasks: BackgroundTasks)
             run_graph_task,
             task_id,
             str(task_local_dir),
-            str(local_file_abs_path)
+            str(local_file_abs_path),
+            safe_tenant,
+            roles
         )
-        logger.info(f"[{task_id}] 已将LangGraph全流程加入后台任务，任务已启动")
+        logger.info(
+            f"[{task_id}] 已将LangGraph全流程加入后台任务，任务已启动，租户：{safe_tenant}，角色：{roles}"
+        )
     # 所有文件处理完毕，返回上传成功信息和所有TaskID
     logger.info(f"多文件上传处理完毕，共处理{len(files)}个文件，生成TaskID列表：{task_ids}")
     return {
