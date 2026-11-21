@@ -139,16 +139,16 @@ def node_search_embedding_hyde(state:QueryGraphState):
     先让 LLM 生成假设性答案，再对答案进行向量检索，提高召回率。
     fast 模式（低延迟直答）下跳过本增强通道，直接返回空召回。
     """
-    # TODO 1. 添加节点到运行时列表
+    #  1. 添加节点到运行时列表
     add_running_task(state["session_id"], sys._getframe().f_code.co_name, state.get("is_stream"))
 
-    # TODO 1.5 fast 路由：HyDE 需要额外一次 LLM 调用，低延迟模式直接跳过
+    #  1.5 fast 路由：HyDE 需要额外一次 LLM 调用，低延迟模式直接跳过
     if state.get("route_mode") == "fast":
         logger.info("route_mode=fast，跳过 HyDE 增强检索（直接返回空召回）")
         add_done_task(state["session_id"], sys._getframe().f_code.co_name, state.get("is_stream"))
         return {"hyde_embedding_chunks": []}
 
-    # TODO 2. 从状态中获取数据并进行校验
+    #  2. 从状态中获取数据并进行校验
     item_names, rewritten_query = step_1_validate_and_get_data(state)
 
     # rewritten_query 为空：无法生成假设性答案，优雅降级为空召回
@@ -157,9 +157,9 @@ def node_search_embedding_hyde(state:QueryGraphState):
         return {"hyde_embedding_chunks": []}
 
     try:
-        # TODO 3. 调用模型生成假设性答案
+        #  3. 调用模型生成假设性答案
         hyde_answer = step_2_call_llm_by_rewritten_query(rewritten_query)
-        # TODO 4. 向量化查询
+        #  4. 向量化查询
         real_response: list[dict] = step_3_select_chunks_in_milvus(
             item_names,
             rewritten_query,
@@ -167,13 +167,13 @@ def node_search_embedding_hyde(state:QueryGraphState):
             tenant_id=state.get("tenant_id"),
             user_roles=state.get("user_roles"),
         )
-        # TODO 5. 格式化输出
+        #  5. 格式化输出
         hyde_embedding_chunks = step_4_after_deal_milvus_result(real_response)
     except Exception as e:
         logger.error(f"HyDE 通道执行失败，已降级为空召回：{e}", exc_info=True)
         hyde_embedding_chunks = []
 
-    # TODO 6. 添加节点到已完成列表
+    #  6. 添加节点到已完成列表
     add_done_task(state["session_id"], sys._getframe().f_code.co_name, state.get("is_stream"))
     return {"hyde_embedding_chunks":hyde_embedding_chunks}
 

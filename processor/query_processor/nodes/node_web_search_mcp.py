@@ -104,22 +104,22 @@ def node_web_search_mcp(state:QueryGraphState):
     - fast 路由：低延迟直答，直接跳过联网搜索；
     - 其余路由：严格判空 + 异常捕获，失败一律降级为空召回。
     """
-    # TODO 1. 添加节点到运行时列表
+    #  1. 添加节点到运行时列表
     add_running_task(state["session_id"], sys._getframe().f_code.co_name,state["is_stream"])
 
-    # TODO 1.5 fast 路由按需触发：不做无谓的外部网络调用，直接返回空召回
+    #  1.5 fast 路由按需触发：不做无谓的外部网络调用，直接返回空召回
     if state.get("route_mode") == "fast":
         logger.info("route_mode=fast，跳过 MCP 联网搜索（直接返回空召回）")
         add_done_task(state["session_id"],sys._getframe().f_code.co_name,state["is_stream"])
         return {"web_search_docs": []}
 
-    # TODO 2. 从状态中获取数据（为空则直接降级）
+    #  2. 从状态中获取数据（为空则直接降级）
     rewritten_query: str = step_1_validate_and_get_data(state)
     if not rewritten_query:
         add_done_task(state["session_id"],sys._getframe().f_code.co_name,state["is_stream"])
         return {"web_search_docs": []}
 
-    # TODO 3. 连接mcp服务器进行工具的调用   启动事件循环  执行协程的异步操作
+    #  3. 连接mcp服务器进行工具的调用   启动事件循环  执行协程的异步操作
     try:
         result = asyncio.run(step_2_call_mcp_tool(rewritten_query))
     except Exception as e:
@@ -127,11 +127,11 @@ def node_web_search_mcp(state:QueryGraphState):
         logger.error(f"MCP 联网搜索执行失败，已降级为空召回：{str(e)}", exc_info=True)
         result = None
 
-    # TODO 4. 处理返回结果(格式化)
+    #  4. 处理返回结果(格式化)
     web_search_docs = step_3_format_mcp_result(result)
     logger.info(f"MCP 联网搜索完成，召回文档数：{len(web_search_docs)}")
 
-    # TODO 5. 添加节点到已完成列表
+    #  5. 添加节点到已完成列表
     add_done_task(state["session_id"],sys._getframe().f_code.co_name,state["is_stream"])
 
     return {"web_search_docs":web_search_docs}

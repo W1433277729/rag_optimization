@@ -539,9 +539,9 @@ def node_document_split(state: ImportGraphState) -> ImportGraphState:
     """
     节点: 文档切分 (node_document_split)
     """
-    # TODO 1. 添加到运行时列表
+    #  1. 添加到运行时列表
     add_running_task(state.get("task_id"),"node_document_split")
-    # TODO 2. 从状态中获取数据并进行校验
+    #  2. 从状态中获取数据并进行校验
     md_content, file_title, md_path = step_1_validate_get_data(state)
 
     # 租户 / ACL / 版本：入口节点已生成，此处做缺省兜底（兼容单节点调试 / 历史任务）
@@ -549,30 +549,30 @@ def node_document_split(state: ImportGraphState) -> ImportGraphState:
     access_roles = _normalize_access_roles(state.get("access_roles"))
     doc_version = str(state.get("doc_version") or "").strip() or uuid.uuid4().hex[:12]
 
-    # TODO 3. 根据标题进行语义切割   list[{"title":"","content":"","file_title":""}]   title:md文档的标题    file_title:文件名
+    #  3. 根据标题进行语义切割   list[{"title":"","content":"","file_title":""}]   title:md文档的标题    file_title:文件名
     title_chunks: list[dict[str, Any]] = step_2_split_document_by_title(md_content, file_title)
 
-    # TODO 4. Parent-Child 切分（表格防腰斩 + 全量子块携带 parent_id）
+    #  4. Parent-Child 切分（表格防腰斩 + 全量子块携带 parent_id）
     define_chunks, parent_docs = step_3_build_parent_child_chunks(
         title_chunks, tenant_id, access_roles, file_title, doc_version
     )
 
-    # TODO 5. 兜底补充元数据信息 (parent_title, part, parent_id ...)
+    #  5. 兜底补充元数据信息 (parent_title, part, parent_id ...)
     step_4_padding_chunks_metadata(define_chunks)
 
-    # TODO 6. 将切割后的chunk持久化到磁盘上
+    #  6. 将切割后的chunk持久化到磁盘上
     step_5_backup_chunks_json(define_chunks, md_path)
 
-    # TODO 7. 父块持久化至 MongoDB（先父后子，保证 Small-to-Big 回捞无空窗）
+    #  7. 父块持久化至 MongoDB（先父后子，保证 Small-to-Big 回捞无空窗）
     step_6_persist_parent_docs(parent_docs)
 
-    # TODO 8. 更新状态
+    #  8. 更新状态
     state["chunks"] = define_chunks
     state["parent_docs"] = parent_docs
     state["tenant_id"] = tenant_id
     state["access_roles"] = access_roles
     state["doc_version"] = doc_version
-    # TODO 9. 添加到已完成列表
+    #  9. 添加到已完成列表
     add_done_task(state.get("task_id"),"node_document_split")
     return state
 

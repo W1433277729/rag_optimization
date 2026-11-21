@@ -121,20 +121,20 @@ def node_search_embedding(state:QueryGraphState):
     """
     节点功能：进行向量内容检索
     """
-    # TODO 1. 将节点加入到运行时列表
+    #  1. 将节点加入到运行时列表
     add_running_task(state.get("session_id"),sys._getframe().f_code.co_name,state.get("is_stream"))
-    # TODO 2. 从状态中获取数据并进行校验
+    #  2. 从状态中获取数据并进行校验
     item_names, rewritten_query = step_1_validate_and_get_data(state)
-    # TODO 3. 向量化搜索
+    #  3. 向量化搜索
     real_response: list[dict] = step_2_select_chunks_in_milvus(
         item_names,
         rewritten_query,
         tenant_id=state.get("tenant_id"),
         user_roles=state.get("user_roles"),
     )
-    # TODO 4. 格式化数据
+    #  4. 格式化数据
     embedding_chunks = step_3_after_deal_milvus_result(real_response)
-    # TODO 5. 将节点加入到已完成列表
+    #  5. 将节点加入到已完成列表
     add_done_task(state.get("session_id"),sys._getframe().f_code.co_name,state.get("is_stream"))
     return {"embedding_chunks":embedding_chunks}
 

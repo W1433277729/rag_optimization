@@ -92,21 +92,21 @@ def node_rrf(state:QueryGraphState):
     将多路召回的结果（向量、HyDE、Web、KG）进行加权融合排序。
     任一路为空时只融合非空通道；全空时返回空列表，由下游精排优雅降级。
     """
-    # TODO 1. 添加节点到运行时列表
+    #  1. 添加节点到运行时列表
     add_running_task(state["session_id"], sys._getframe().f_code.co_name, state.get("is_stream"))
-    # TODO 2. 从状态中获取数据（不做“任一路为空即报错”的强校验）
+    #  2. 从状态中获取数据（不做“任一路为空即报错”的强校验）
     embedding_chunks, hyde_embedding_chunks = step_1_validate_and_get_data(state)
-    # TODO 3. 将多路查询结果封装为 (权重, 结果列表) 元组，放到大的列表中
+    #  3. 将多路查询结果封装为 (权重, 结果列表) 元组，放到大的列表中
     # embedding_chunks|hyde_embedding_chunks   [{"chunk_id":xx,"content":xx,"file_tile":...},{},{}]
     # 注：Web / KG 通道由 node_rerank 统一合并，此处不重复融合，避免同一文档被重复精排
     data_list = [
         (0.5, embedding_chunks),
         (0.5, hyde_embedding_chunks),
     ]
-    # TODO 4. 自己实现rrf + 权重融合排序
+    #  4. 自己实现rrf + 权重融合排序
     rrf_chunks = step_2_use_rrf_rank(data_list)
     state["rrf_chunks"] = rrf_chunks
-    # TODO 5. 添加节点到已完成列表
+    #  5. 添加节点到已完成列表
     add_done_task(state['session_id'], sys._getframe().f_code.co_name, state.get("is_stream"))
     return state
 

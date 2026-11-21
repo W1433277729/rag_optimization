@@ -352,9 +352,9 @@ def node_import_milvus(state: ImportGraphState) -> ImportGraphState:
     """
     节点: 导入向量库 (node_import_milvus)
     """
-    # TODO 1. 准备日志和任务列表
+    #  1. 准备日志和任务列表
     add_running_task(state['task_id'], "node_import_milvus")
-    # TODO 2.获取并校验参数
+    #  2.获取并校验参数
     embeddings_content = step_1_validate_and_get_data(state)
 
     # 租户 / ACL / 版本：全链路兜底（兼容单节点调试 / 历史任务）
@@ -371,13 +371,13 @@ def node_import_milvus(state: ImportGraphState) -> ImportGraphState:
     )
     doc_hash = str(state.get("doc_hash") or "").strip()
 
-    # TODO 3. 准备存储切片集合（新建新 Schema / 存量旧集合 Schema 校验）
+    #  3. 准备存储切片集合（新建新 Schema / 存量旧集合 Schema 校验）
     step_2_prepared_chunks_collection()
 
-    # TODO 4. 无空窗热切换 1/4：先写入新版本（is_active=True, doc_version=new）
+    #  4. 无空窗热切换 1/4：先写入新版本（is_active=True, doc_version=new）
     _, flushed = step_3_insert_new_version(embeddings_content, tenant_id, access_roles, doc_version)
 
-    # TODO 5~6. 无空窗热切换 2/4、3/4：flush 确认后再清理旧向量 / 旧父块 / 更新版本注册表
+    #  5~6. 无空窗热切换 2/4、3/4：flush 确认后再清理旧向量 / 旧父块 / 更新版本注册表
     if flushed:
         step_4_cleanup_old_versions(tenant_id, file_title, doc_version)
         step_5_cleanup_old_parent_docs(tenant_id, file_title, doc_version)
@@ -391,7 +391,7 @@ def node_import_milvus(state: ImportGraphState) -> ImportGraphState:
             "同时保证下次上传同一文件仍会完整重跑入库"
         )
 
-    # TODO 7. 无空窗热切换 4/4：立即失效该租户旧语义缓存，杜绝「新文档 + 旧答案」脏读
+    #  7. 无空窗热切换 4/4：立即失效该租户旧语义缓存，杜绝「新文档 + 旧答案」脏读
     # 说明：无论 flush 是否确认，新版本都可能稍后可见，缓存失效必须无条件执行（失败已内部降级）
     step_7_invalidate_semantic_cache(tenant_id)
 
@@ -405,7 +405,7 @@ def node_import_milvus(state: ImportGraphState) -> ImportGraphState:
     state["doc_version"] = doc_version
     if file_title:
         state["file_title"] = file_title
-    # TODO 8.添加到已完成列表
+    #  8.添加到已完成列表
     add_done_task(state['task_id'], 'node_import_milvus')
     return state
 

@@ -361,13 +361,13 @@ def node_rerank(state: QueryGraphState):
     并对最终 TopK 做 Small-to-Big 父块回捞。
     任一通道为空 / 打分模型不可用 / MongoDB 不可用，均只降级，绝不中断主问答链路。
     """
-    # TODO 1. 添加节点到运行时列表
+    #  1. 添加节点到运行时列表
     add_running_task(state["session_id"], sys._getframe().f_code.co_name, state.get("is_stream"))
 
-    # TODO 2. 从状态中获取数据（不做强校验，全空则优雅返回空结果）
+    #  2. 从状态中获取数据（不做强校验，全空则优雅返回空结果）
     rrf_chunks, web_search_docs, kg_docs, rewritten_query = step_1_validate_and_get_data(state)
 
-    # TODO 3. 将 rrf / web / kg 三路结果进行对齐---统一数据结构
+    #  3. 将 rrf / web / kg 三路结果进行对齐---统一数据结构
     merged_list = step_2_merge_rrf_and_web(rrf_chunks, web_search_docs, kg_docs)
 
     # 全空：优雅降级，避免下游 Answer 节点拿到 None
@@ -377,17 +377,17 @@ def node_rerank(state: QueryGraphState):
         add_done_task(state['session_id'], sys._getframe().f_code.co_name, state.get("is_stream"))
         return {"reranked_docs": []}
 
-    # TODO 4. 封装问题-答案对（超长硬截断，不再串行调用 LLM 压缩）
+    #  4. 封装问题-答案对（超长硬截断，不再串行调用 LLM 压缩）
     question_answer_pair: list[list[str]] = step_3_create_question_answer_pair(merged_list, rewritten_query)
-    # TODO 5. 使用重排序模型 进行打分并排序
+    #  5. 使用重排序模型 进行打分并排序
     step_4_list_score_and_rank(merged_list, question_answer_pair)
-    # TODO 6. 动态topk---断崖检测
+    #  6. 动态topk---断崖检测
     reranked_docs = step_5_dynamic_topk(merged_list)
-    # TODO 7. Small-to-Big：回捞完整父章节 / 完整表格并去重
+    #  7. Small-to-Big：回捞完整父章节 / 完整表格并去重
     reranked_docs = step_6_expand_parent_docs(reranked_docs)
-    # TODO 8. 更新状态  reranked_docs
+    #  8. 更新状态  reranked_docs
     state["reranked_docs"] = reranked_docs
-    # TODO 9. 添加节点到已完成列表
+    #  9. 添加节点到已完成列表
     add_done_task(state['session_id'], sys._getframe().f_code.co_name, state.get("is_stream"))
     return state
 

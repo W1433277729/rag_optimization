@@ -238,16 +238,16 @@ def node_pdf_to_md(state: ImportGraphState) -> ImportGraphState:
     """
     节点: PDF转Markdown (node_pdf_to_md)
     """
-    # TODO 1. 添加运行时列表
+    #  1. 添加运行时列表
     add_running_task(state.get("task_id"),"node_pdf_to_md")
-    # TODO 2. 从状态中获取数据并进行校验
+    #  2. 从状态中获取数据并进行校验
     pdf_path_obj,local_dir_path =  step_1_validate_and_get_data(state)
-    # TODO 3. 上传文件并解析
+    #  3. 上传文件并解析
     zip_url = step_2_upload_and_poll(pdf_path_obj)
-    # TODO 4. 下载并解压
+    #  4. 下载并解压
     md_path = step_3_download_and_extract(zip_url,local_dir_path,pdf_path_obj.stem)
     state["md_path"] = md_path
-    # TODO 5. 添加完成列表
+    #  5. 添加完成列表
     add_done_task(state.get("task_id"),"node_pdf_to_md")
     return state
 

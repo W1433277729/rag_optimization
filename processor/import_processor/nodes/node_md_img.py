@@ -214,9 +214,9 @@ def node_md_img(state: ImportGraphState) -> ImportGraphState:
     """
     节点: 图片处理 (node_md_img)
     """
-    # TODO 1. 添加运行时状态
+    #  1. 添加运行时状态
     add_running_task(state.get("task_id"),"node_md_img")
-    # TODO 2. 从状态中获取数据并进行校验  返回md_content md_path_obj md_images_dir_obj
+    #  2. 从状态中获取数据并进行校验  返回md_content md_path_obj md_images_dir_obj
     md_content, md_path_obj ,md_images_dir_obj = step_1_validate_and_get_data(state)
     # 判断是否有图片，如果md中没有图片，后续的所有操作，都不需要做了
     if (not md_images_dir_obj.is_dir()) or len(list(md_images_dir_obj.iterdir()))==0:
@@ -224,26 +224,26 @@ def node_md_img(state: ImportGraphState) -> ImportGraphState:
         # 注意：提前返回也必须结清任务状态，否则前端进度条会永久停留在「运行中」导致状态卡死
         add_done_task(state.get("task_id"), "node_md_img")
         return state
-    # TODO 3. 获取图片信息以及上下文   list[tuple[图片名,图片地址,tuple[上文,下文]]]
+    #  3. 获取图片信息以及上下文   list[tuple[图片名,图片地址,tuple[上文,下文]]]
     image_info_list: list[tuple[str,str,tuple[str,str]]] =  step_2_scan_images(md_content, md_images_dir_obj)
-    # TODO 4. 调用视觉模型  生成图片的摘要
+    #  4. 调用视觉模型  生成图片的摘要
     # list[tuple[str,str,tuple[str,str]]]->dict{k:图片名,v:摘要}
     image_summary_dict: dict[str, str] = step_3_image_summary(image_info_list, md_path_obj.stem)
 
-    # TODO 5. 将图片上传到minio服务器
+    #  5. 将图片上传到minio服务器
     image_url_dict: dict[str, str] = step_4_upload_images_get_url(image_info_list, md_path_obj.stem)
 
-    # TODO 6. 替换md_content中图片内容
+    #  6. 替换md_content中图片内容
     md_content_new: str = step_5_md_content_image_replace(md_content, image_summary_dict, image_url_dict)
 
-    # TODO 7. 将新的md文件进行磁盘存储
+    #  7. 将新的md文件进行磁盘存储
     md_path_obj_new: Path = step_6_backup_new_md_content(md_content_new, md_path_obj)
 
     # 更新状态
     state["md_content"] = md_content_new
     state["md_path"] = md_path_obj_new
 
-    # TODO 8. 添加完成状态
+    #  8. 添加完成状态
     add_done_task(state.get("task_id"),"node_md_img")
     return state
 

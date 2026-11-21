@@ -347,13 +347,13 @@ def node_item_name_recognition(state: ImportGraphState) -> ImportGraphState:
     """
     节点: 主体识别 (node_item_name_recognition)
     """
-    # TODO 1. 添加运行时状态
+    #  1. 添加运行时状态
     add_running_task(task_id=state.get("task_id"),node_name="node_item_name_recognition")
-    # TODO 2. 从状态中获取数据并进行校验
+    #  2. 从状态中获取数据并进行校验
     chunks, file_title = step_1_validate_and_get_data(state)
-    # TODO 3. 调用模型提取item_name
+    #  3. 调用模型提取item_name
     item_name: str = step_2_call_llm_return_item_name(chunks, file_title)
-    # TODO 4. 回填数据   --- chunk中添加item_name
+    #  4. 回填数据   --- chunk中添加item_name
     step_3_padding_item_name_to_chunks(chunks, item_name)
 
     # 租户 / ACL / 版本：入口与切分节点已生成，这里做缺省兜底（兼容单节点调试）
@@ -365,9 +365,9 @@ def node_item_name_recognition(state: ImportGraphState) -> ImportGraphState:
         or uuid.uuid4().hex[:12]
     )
 
-    # TODO 5. 创建Milvus集合(包含schema结构以及索引 + 存量旧集合Schema校验)
+    #  5. 创建Milvus集合(包含schema结构以及索引 + 存量旧集合Schema校验)
     step_4_prepared_item_name_collection()
-    # TODO 6. 向量化 并 以无空窗方式写入Milvus（先写新版本，flush 后清理旧版本）
+    #  6. 向量化 并 以无空窗方式写入Milvus（先写新版本，flush 后清理旧版本）
     step_5_insert_item_name_data(item_name, file_title, tenant_id, access_roles, doc_version)
 
     state["item_name"] = item_name
@@ -375,7 +375,7 @@ def node_item_name_recognition(state: ImportGraphState) -> ImportGraphState:
     state["tenant_id"] = tenant_id
     state["access_roles"] = access_roles
     state["doc_version"] = doc_version
-    # TODO 7.添加结束状态
+    #  7.添加结束状态
     add_done_task(task_id=state.get("task_id"),node_name="node_item_name_recognition")
     return state
 

@@ -279,30 +279,30 @@ def node_item_name_confirm(state:QueryGraphState):
     """
     节点功能：确认用户问题中的核心商品名称。
     """
-    # TODO 1.添加到运行时任务列表
+    #  1.添加到运行时任务列表
     add_running_task(state.get("session_id"),sys._getframe().f_code.co_name,is_stream=state.get("is_stream"))
-    # TODO 2.从状态中获取数据并进行校验
+    #  2.从状态中获取数据并进行校验
     original_query, session_id = step_1_validate_and_get_data(state)
-    # TODO 3.根据session_id获取历史记录
+    #  3.根据session_id获取历史记录
     history_list: list[dict] = step_2_get_history_by_session_id(session_id)
-    # TODO 4.调用模型提取主体重写问题  {"item_names":[],"rewritten_query":""}
+    #  4.调用模型提取主体重写问题  {"item_names":[],"rewritten_query":""}
     llm_dict: dict[str, Any] = step_3_call_llm_rewritten_and_extract_itemnames(history_list, original_query)
     confirmed_option_dict = {}
     if llm_dict.get("item_names"):
-        # TODO 5.对模型生成的主体名进行向量化查询  {"商品A":[{"item_name":"商品a","score":0.7},{{"item_name":"商品ab","score":0.6}}]}
+        #  5.对模型生成的主体名进行向量化查询  {"商品A":[{"item_name":"商品a","score":0.7},{{"item_name":"商品ab","score":0.6}}]}
         # 传入租户与角色，保证 kb_item_names 检索也强制走 Tenant + ACL 前置过滤
         milvus_dict: dict[str, list[dict]] = step_4_select_item_names_milvus(
             llm_dict.get("item_names"),
             tenant_id=state.get("tenant_id"),
             user_roles=state.get("user_roles"),
         )
-        # TODO 6.封装确认和可选列表
+        #  6.封装确认和可选列表
         confirmed_option_dict: dict[str, list[str]] = step_5_select_confirmed_and_option_item_names(milvus_dict)
-    # TODO 7.根据确认和可选更新状态
+    #  7.根据确认和可选更新状态
     step_6_change_state_property(state, llm_dict.get("rewritten_query"), confirmed_option_dict)
-    # TODO 8.向mongodb中写入对话
+    #  8.向mongodb中写入对话
     step_7_save_user_chat_message(state)
-    # TODO 9.添加到已完成时任务列表
+    #  9.添加到已完成时任务列表
     add_done_task(state.get("session_id"),sys._getframe().f_code.co_name,is_stream=state.get("is_stream"))
     return state
 

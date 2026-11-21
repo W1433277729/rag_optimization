@@ -454,41 +454,41 @@ def node_answer_output(state: QueryGraphState):
     """
     node_start_ts = time.time()
     session_id = state.get("session_id")
-    # TODO 1. 添加节点到运行时列表
+    #  1. 添加节点到运行时列表
     add_running_task(session_id, "node_answer_output", state.get("is_stream"))
 
     try:
-        # TODO 2. 从状态中获取答案
+        #  2. 从状态中获取答案
         if not step_1_has_answer(state):
             # 状态中没有答案
-            # TODO 3. 从状态中获取数据（不做强校验，绝不抛异常）
+            #  3. 从状态中获取数据（不做强校验，绝不抛异常）
             (reranked_docs, session_id, item_names, rewritten_query,
              is_stream, route_mode) = step_2_validate_and_get_data(state)
 
             if not reranked_docs or not rewritten_query:
-                # TODO 3.1 无有效召回 → 统一友好拒答（不调用模型、不写缓存）
+                #  3.1 无有效召回 → 统一友好拒答（不调用模型、不写缓存）
                 answer = step_2b_build_refusal_answer(session_id, is_stream)
                 state["answer"] = answer
                 state["image_urls"] = []
                 state["citations"] = []
             else:
-                # TODO 4. 根据 session_id 获取历史对话
+                #  4. 根据 session_id 获取历史对话
                 history_list = step_3_get_history_by_session_id(session_id)
-                # TODO 5. 构建带角标的参考内容 + citations
+                #  5. 构建带角标的参考内容 + citations
                 context, citations = step_4_build_context_and_citations(reranked_docs)
-                # TODO 6. 拼接提示词
+                #  6. 拼接提示词
                 answer_prompt: str = step_4b_create_answer_prompt(
                     context, citations, history_list, item_names, rewritten_query
                 )
-                # TODO 7. 调用模型获取 answer（流式时实时 push DELTA；带 Langfuse 追踪）
+                #  7. 调用模型获取 answer（流式时实时 push DELTA；带 Langfuse 追踪）
                 answer: str = step_5_call_llm_create_answer(
                     answer_prompt, is_stream, session_id,
                     tenant_id=state.get("tenant_id"),
                     user_roles=state.get("user_roles"),
                 )
-                # TODO 8. 提取内容中的图片地址
+                #  8. 提取内容中的图片地址
                 image_urls: list[str] = step_6_extract_chunk_and_url_image(reranked_docs)
-                # TODO 9. 更新状态
+                #  9. 更新状态
                 state["answer"] = answer
                 state["image_urls"] = image_urls
                 state["citations"] = citations
@@ -497,21 +497,21 @@ def node_answer_output(state: QueryGraphState):
         if not isinstance(state.get("citations"), list):
             state["citations"] = []
 
-        # TODO 10. 保存结果到 mongodb（失败只降级）
+        #  10. 保存结果到 mongodb（失败只降级）
         step_7_save_assistant_message(state)
-        # TODO 11. 语义缓存回写（跳过缓存命中 / 无召回 / 无向量场景）
+        #  11. 语义缓存回写（跳过缓存命中 / 无召回 / 无向量场景）
         step_8_store_semantic_cache(
             state,
             state.get("answer"),
             state.get("citations"),
             state.get("image_urls"),
         )
-        # TODO 12. 结构化 RAG 指标打点
+        #  12. 结构化 RAG 指标打点
         step_9_record_rag_metrics(state, state.get("reranked_docs") or [], node_start_ts)
 
         return state
     finally:
-        # TODO 13. 添加节点到已完成列表（异常路径也必须清掉 running 状态，避免前端卡死）
+        #  13. 添加节点到已完成列表（异常路径也必须清掉 running 状态，避免前端卡死）
         add_done_task(session_id, "node_answer_output", state.get("is_stream"))
 
 

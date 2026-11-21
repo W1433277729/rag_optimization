@@ -114,15 +114,15 @@ def node_bge_embedding(state: ImportGraphState) -> ImportGraphState:
     """
     节点: 向量化 (node_bge_embedding)
     """
-    # TODO 1. 添加运行时状态
+    #  1. 添加运行时状态
     add_running_task(state['task_id'], "node_bge_embedding")
-    # TODO 2. 从状态中获取数据并进行校验
+    #  2. 从状态中获取数据并进行校验
     chunks = step_1_validate_and_get_data(state)
-    # TODO 3. 批量向量化（Contextual Chunking 文本，批次 16）
+    #  3. 批量向量化（Contextual Chunking 文本，批次 16）
     step_2_batch_generate_vector(chunks, state.get("item_name") or "")
-    # TODO 4. 更新状态
+    #  4. 更新状态
     state["embeddings_content"] = chunks
-    # TODO 5. 添加结束状态
+    #  5. 添加结束状态
     add_done_task(state['task_id'], "node_bge_embedding")
     return state
 
