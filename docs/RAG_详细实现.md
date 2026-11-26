@@ -1,6 +1,6 @@
 # 企业级 RAG 智库实现指南（源码级技术文档）
 
-> 本文档严格基于项目真实源码与 Phase 1 源码审计结果编写，完整覆盖离线文档导入、在线多路检索问答、核心数据契约、多租户 ACL 治理、语义缓存、配置参数、可观测性与评测排障体系。
+> 本文档严格基于项目真实源码编写，完整覆盖离线文档导入、在线多路检索问答、核心数据契约、多租户 ACL 治理、语义缓存、配置参数、可观测性与评测排障体系。
 
 ---
 
@@ -72,7 +72,7 @@ CORS 配置：`allow_origins=['*']`、`allow_methods=['*']`、`allow_headers=['*
 - **队列与竞态防护**：进程内字典 `_session_stream[session_id] -> queue.Queue`。`create_sse_queue` 具备幂等性（已存在时先 drain 残留事件并复用同一队列对象），解决主线程建队与后台任务覆盖引发的竞态丢事件问题。`sse_generator` 通过 `loop.run_in_executor(None, stream_queue.get, True, 1.0)` 轮询队列以避免阻塞 asyncio 事件循环，检测到 `request.is_disconnected()` 或 `__close__` 退出并在 `finally` 中调用 `remove_sse_queue`。
 - **SSE 事件枚举（`SSEEvent`）**：
   - `ready`：连接建立信号
-  - `progress`：节点进度快照（`status` / `done_list` / `running_list`），由 `utils/task_utils.py` 在 `is_stream=True` 或 `push_queue=True` 时自动推送，内置 `_NODE_NAME_TO_CN` 覆盖入库图与查询图共 22 个节点 ID 到中文展示名的映射
+  - `progress`：节点进度快照（`status` / `done_list` / `running_list`），由 `utils/task_utils.py` 在 `is_stream=True` 或 `push_queue=True` 时自动推送，内置 `_NODE_NAME_TO_CN` 覆盖入库图与查询图共 23 个节点 ID 到中文展示名的映射
   - `delta`：LLM 流式生成增量文本块
   - `final`：最终完整答案、状态与图片 URL（正常完成时发送 `FINAL` 后紧跟 `__close__`）
   - `error`：异常错误信息（异常时更新状态为 `failed`、推送 `ERROR` 后紧跟 `__close__`）
@@ -822,7 +822,7 @@ CORS 配置：`allow_origins=['*']`、`allow_methods=['*']`、`allow_headers=['*
 - **外部依赖**：MongoDB 历史读写、对话 LLM（`answer_out` 模板，支持 `stream` / `invoke`）、SSE 推送（`push_to_session`, `SSEEvent.DELTA`）、Langfuse 回调（`get_langfuse_callback`）、语义缓存（`semantic_cache.store`）、观测指标（`consume_query_start`, `record_rag_metrics`）、任务状态追踪
 - **内部执行步骤**：
   1. 记录 `node_start_ts`，登记运行状态。
-  2. `step_1_has_answer`：若上游（反问/拒答/语义缓存命中）已填充 `answer`，直接跳过生成分支进入步骤 8–10。
+  2. `step_1_has_answer`：若上游（反问/拒答/语义缓存命中）已填充 `answer`，直接跳过生成分支进入步骤 9–11。
   3. `step_2_validate_and_get_data`：若 `reranked_docs` 或 `rewritten_query` 为空，走 `step_2b_build_refusal_answer` 输出统一拒答话术 `REFUSAL_ANSWER`（流式模式下同步推送 `SSEEvent.DELTA` 避免空流），置空 `image_urls` 与 `citations`，不调用 LLM。
   4. `step_3` 读取 MongoDB 有效历史对话（`item_names` 非空）。
   5. `step_4_build_context_and_citations`：仅为正文非空文档分配连续角标 `[1][2]...`，判定来源类型（`联网搜索` / `知识图谱(三元组)` / `知识库(表格)` / `知识库(切片)`），生成 Prompt `context` 与结构化 `citations` 列表（摘要截断 200 字符）。
@@ -898,8 +898,8 @@ CORS 配置：`allow_origins=['*']`、`allow_methods=['*']`、`allow_headers=['*
 | `common/prompt/image_summary.prompt` | `root_folder`, `image_content[0]`, `image_content[1]` | 多模态图片摘要：结合文档名与前后上下文生成 50 字以内中文图片摘要 |
 | `common/prompt/item_name_recognition.prompt` | `file_title`, `context` | 入库主体识别：提取带品牌、型号和名称的完整商品名称字符串 |
 | `common/prompt/kg_triple_extract.prompt` | `item_name`, `file_title`, `chunk_text` | 离线图谱三元组抽取：严格限定 4 类标准关系，输出 JSON 三元组（`head`/`relation`/`tail`/`evidence`） |
-| `common/prompt/product_recognition_system.prompt` | 无 | 商品识别专家 System Prompt，约束模型只输出商品名称字符串 |
-| `common/prompt/rerank_text_refine.prompt` | `question`, `answer`, `limit` | 重排前长文本精简提炼模板（保留事实压缩至 `limit` 字内） |
+| `common/prompt/product_recognition_system.prompt` | 无 | 商品识别专家 System Prompt（备用模板，当前主链路未调用） |
+| `common/prompt/rerank_text_refine.prompt` | `question`, `answer`, `limit` | 重排前长文本精简提炼模板（历史/备用模板，当前 `node_rerank` 主链路已改为确定性截断，未调用此模板） |
 | `common/prompt/rewritten_query_and_itemnames.prompt` | `query`, `history_text` | 查询阶段多轮指代消解与问题改写：提取 `item_names` 并输出不超过 100 字符的独立完整 `rewritten_query`（JSON） |
 
 #### 可观测性埋点说明
