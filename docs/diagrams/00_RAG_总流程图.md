@@ -51,7 +51,7 @@ Milvus + MongoDB
 精排上下文
 (完整表格+角标) ^tx00027x
 
-8K Reranker
+跨编码器精排
 + 父块/整表回捞 ^tx00029x
 
 Agentic 反思
@@ -100,7 +100,7 @@ RRF融合 ^tx00044x
       "versionNonce": 509,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242447,
       "link": null,
       "locked": false,
       "text": "企业级 RAG 双链路总架构图",
@@ -146,8 +146,8 @@ RRF融合 ^tx00044x
           "type": "arrow"
         }
       ],
-      "updated": 1700000000000,
-      "link": null,
+      "updated": 1796020242447,
+      "link": "[[01_RAG_离线导入流程图.md]]",
       "locked": false
     },
     {
@@ -173,7 +173,7 @@ RRF融合 ^tx00044x
       "versionNonce": 1011,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242447,
       "link": null,
       "locked": false,
       "text": "原始文档\n(PDF / MD)",
@@ -223,8 +223,8 @@ RRF融合 ^tx00044x
           "type": "arrow"
         }
       ],
-      "updated": 1700000000000,
-      "link": null,
+      "updated": 1796020242447,
+      "link": "[[01_RAG_离线导入流程图.md]]",
       "locked": false
     },
     {
@@ -250,7 +250,7 @@ RRF融合 ^tx00044x
       "versionNonce": 1513,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242447,
       "link": null,
       "locked": false,
       "text": "MinerU + VL\n解析与Hash去重",
@@ -300,8 +300,8 @@ RRF融合 ^tx00044x
           "type": "arrow"
         }
       ],
-      "updated": 1700000000000,
-      "link": null,
+      "updated": 1796020242447,
+      "link": "[[01_RAG_离线导入流程图.md]]",
       "locked": false
     },
     {
@@ -327,7 +327,7 @@ RRF融合 ^tx00044x
       "versionNonce": 2015,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242447,
       "link": null,
       "locked": false,
       "text": "表格防腰斩\n父子切片",
@@ -377,8 +377,8 @@ RRF融合 ^tx00044x
           "type": "arrow"
         }
       ],
-      "updated": 1700000000000,
-      "link": null,
+      "updated": 1796020242447,
+      "link": "[[01_RAG_离线导入流程图.md]]",
       "locked": false
     },
     {
@@ -404,7 +404,7 @@ RRF融合 ^tx00044x
       "versionNonce": 2517,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242447,
       "link": null,
       "locked": false,
       "text": "上下文增强 +\nBGE-M3 / 图谱",
@@ -454,7 +454,7 @@ RRF融合 ^tx00044x
           "type": "arrow"
         }
       ],
-      "updated": 1700000000000,
+      "updated": 1796020242447,
       "link": null,
       "locked": false
     },
@@ -481,7 +481,7 @@ RRF融合 ^tx00044x
       "versionNonce": 3019,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242447,
       "link": null,
       "locked": false,
       "text": "双路向量 + 父块\n+ 轻量三元组",
@@ -527,8 +527,8 @@ RRF融合 ^tx00044x
           "type": "arrow"
         }
       ],
-      "updated": 1700000000000,
-      "link": null,
+      "updated": 1796020242447,
+      "link": "[[02_RAG_在线查询流程图.md]]",
       "locked": false
     },
     {
@@ -554,7 +554,7 @@ RRF融合 ^tx00044x
       "versionNonce": 3521,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242447,
       "link": null,
       "locked": false,
       "text": "用户 Query\n(租户 / 角色)",
@@ -604,8 +604,8 @@ RRF融合 ^tx00044x
           "type": "arrow"
         }
       ],
-      "updated": 1700000000000,
-      "link": null,
+      "updated": 1796020242447,
+      "link": "[[02_RAG_在线查询流程图.md]]",
       "locked": false
     },
     {
@@ -631,7 +631,7 @@ RRF融合 ^tx00044x
       "versionNonce": 4023,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242447,
       "link": null,
       "locked": false,
       "text": "多轮改写 +\n商品实体确认",
@@ -685,8 +685,8 @@ RRF融合 ^tx00044x
           "type": "arrow"
         }
       ],
-      "updated": 1700000000000,
-      "link": null,
+      "updated": 1796020242447,
+      "link": "[[02_RAG_在线查询流程图.md]]",
       "locked": false
     },
     {
@@ -712,7 +712,7 @@ RRF融合 ^tx00044x
       "versionNonce": 4525,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242447,
       "link": null,
       "locked": false,
       "text": "意图路由 +\n语义缓存",
@@ -770,8 +770,8 @@ RRF融合 ^tx00044x
           "type": "arrow"
         }
       ],
-      "updated": 1700000000000,
-      "link": null,
+      "updated": 1796020242447,
+      "link": "[[02_RAG_在线查询流程图.md]]",
       "locked": false
     },
     {
@@ -797,7 +797,7 @@ RRF融合 ^tx00044x
       "versionNonce": 5027,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242447,
       "link": null,
       "locked": false,
       "text": "四路按需召回\n混合/HyDE/Web/KG",
@@ -847,7 +847,7 @@ RRF融合 ^tx00044x
           "type": "arrow"
         }
       ],
-      "updated": 1700000000000,
+      "updated": 1796020242447,
       "link": null,
       "locked": false
     },
@@ -874,7 +874,7 @@ RRF融合 ^tx00044x
       "versionNonce": 5529,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242447,
       "link": null,
       "locked": false,
       "text": "Milvus + MongoDB\n(ACL/热切/父块)",
@@ -924,7 +924,7 @@ RRF融合 ^tx00044x
           "type": "arrow"
         }
       ],
-      "updated": 1700000000000,
+      "updated": 1796020242447,
       "link": null,
       "locked": false
     },
@@ -951,7 +951,7 @@ RRF融合 ^tx00044x
       "versionNonce": 6031,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242447,
       "link": null,
       "locked": false,
       "text": "带溯源答案\n(写回缓存)",
@@ -1001,8 +1001,8 @@ RRF融合 ^tx00044x
           "type": "arrow"
         }
       ],
-      "updated": 1700000000000,
-      "link": null,
+      "updated": 1796020242447,
+      "link": "[[02_RAG_在线查询流程图.md]]",
       "locked": false
     },
     {
@@ -1028,7 +1028,7 @@ RRF融合 ^tx00044x
       "versionNonce": 6533,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242447,
       "link": null,
       "locked": false,
       "text": "大模型生成\n+ Langfuse观测",
@@ -1078,7 +1078,7 @@ RRF融合 ^tx00044x
           "type": "arrow"
         }
       ],
-      "updated": 1700000000000,
+      "updated": 1796020242447,
       "link": null,
       "locked": false
     },
@@ -1105,7 +1105,7 @@ RRF融合 ^tx00044x
       "versionNonce": 7035,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242447,
       "link": null,
       "locked": false,
       "text": "精排上下文\n(完整表格+角标)",
@@ -1159,8 +1159,8 @@ RRF融合 ^tx00044x
           "type": "arrow"
         }
       ],
-      "updated": 1700000000000,
-      "link": null,
+      "updated": 1796020242447,
+      "link": "[[02_RAG_在线查询流程图.md]]",
       "locked": false
     },
     {
@@ -1186,16 +1186,16 @@ RRF融合 ^tx00044x
       "versionNonce": 7537,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242447,
       "link": null,
       "locked": false,
-      "text": "8K Reranker\n+ 父块/整表回捞",
+      "text": "跨编码器精排\n+ 父块/整表回捞",
       "fontSize": 18,
       "fontFamily": 1,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "nd00028x",
-      "originalText": "8K Reranker\n+ 父块/整表回捞",
+      "originalText": "跨编码器精排\n+ 父块/整表回捞",
       "lineHeight": 1.25
     },
     {
@@ -1236,8 +1236,8 @@ RRF融合 ^tx00044x
           "type": "arrow"
         }
       ],
-      "updated": 1700000000000,
-      "link": null,
+      "updated": 1796020242447,
+      "link": "[[02_RAG_在线查询流程图.md]]",
       "locked": false
     },
     {
@@ -1263,7 +1263,7 @@ RRF融合 ^tx00044x
       "versionNonce": 8039,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242447,
       "link": null,
       "locked": false,
       "text": "Agentic 反思\n低分扩展重检",
@@ -1279,7 +1279,7 @@ RRF融合 ^tx00044x
       "id": "ar00032x",
       "type": "arrow",
       "x": 291.5,
-      "y": 195,
+      "y": 195.0,
       "width": 97.0,
       "height": 0,
       "angle": 0,
@@ -1300,7 +1300,7 @@ RRF融合 ^tx00044x
       "versionNonce": 8290,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242447,
       "link": null,
       "locked": false,
       "points": [
@@ -1310,7 +1310,7 @@ RRF融合 ^tx00044x
         ],
         [
           97.0,
-          0
+          0.0
         ]
       ],
       "lastCommittedPoint": null,
@@ -1331,7 +1331,7 @@ RRF融合 ^tx00044x
       "id": "ar00033x",
       "type": "arrow",
       "x": 621.5,
-      "y": 195,
+      "y": 195.0,
       "width": 92.0,
       "height": 0,
       "angle": 0,
@@ -1352,7 +1352,7 @@ RRF融合 ^tx00044x
       "versionNonce": 8541,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242447,
       "link": null,
       "locked": false,
       "points": [
@@ -1362,7 +1362,7 @@ RRF融合 ^tx00044x
         ],
         [
           92.0,
-          0
+          0.0
         ]
       ],
       "lastCommittedPoint": null,
@@ -1383,7 +1383,7 @@ RRF融合 ^tx00044x
       "id": "ar00034x",
       "type": "arrow",
       "x": 946.5,
-      "y": 195,
+      "y": 195.0,
       "width": 92.0,
       "height": 0,
       "angle": 0,
@@ -1404,7 +1404,7 @@ RRF融合 ^tx00044x
       "versionNonce": 8792,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242447,
       "link": null,
       "locked": false,
       "points": [
@@ -1414,7 +1414,7 @@ RRF融合 ^tx00044x
         ],
         [
           92.0,
-          0
+          0.0
         ]
       ],
       "lastCommittedPoint": null,
@@ -1435,7 +1435,7 @@ RRF融合 ^tx00044x
       "id": "ar00035x",
       "type": "arrow",
       "x": 1271.5,
-      "y": 195,
+      "y": 195.0,
       "width": 97.0,
       "height": 0,
       "angle": 0,
@@ -1456,7 +1456,7 @@ RRF融合 ^tx00044x
       "versionNonce": 9043,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242447,
       "link": null,
       "locked": false,
       "points": [
@@ -1466,7 +1466,7 @@ RRF融合 ^tx00044x
         ],
         [
           97.0,
-          0
+          0.0
         ]
       ],
       "lastCommittedPoint": null,
@@ -1486,7 +1486,7 @@ RRF融合 ^tx00044x
     {
       "id": "ar00036x",
       "type": "arrow",
-      "x": 1480,
+      "x": 1480.0,
       "y": 243.0,
       "width": 0,
       "height": 124.0,
@@ -1513,7 +1513,7 @@ RRF融合 ^tx00044x
           "type": "text"
         }
       ],
-      "updated": 1700000000000,
+      "updated": 1796020242447,
       "link": null,
       "locked": false,
       "points": [
@@ -1522,7 +1522,7 @@ RRF融合 ^tx00044x
           0.0
         ],
         [
-          0,
+          0.0,
           124.0
         ]
       ],
@@ -1563,7 +1563,7 @@ RRF融合 ^tx00044x
       "versionNonce": 9545,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242447,
       "link": null,
       "locked": false,
       "text": "无空窗入库",
@@ -1579,7 +1579,7 @@ RRF融合 ^tx00044x
       "id": "ar00038x",
       "type": "arrow",
       "x": 291.5,
-      "y": 415,
+      "y": 415.0,
       "width": 97.0,
       "height": 0,
       "angle": 0,
@@ -1600,7 +1600,7 @@ RRF融合 ^tx00044x
       "versionNonce": 9796,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242447,
       "link": null,
       "locked": false,
       "points": [
@@ -1610,7 +1610,7 @@ RRF融合 ^tx00044x
         ],
         [
           97.0,
-          0
+          0.0
         ]
       ],
       "lastCommittedPoint": null,
@@ -1631,7 +1631,7 @@ RRF融合 ^tx00044x
       "id": "ar00039x",
       "type": "arrow",
       "x": 621.5,
-      "y": 415,
+      "y": 415.0,
       "width": 92.0,
       "height": 0,
       "angle": 0,
@@ -1652,7 +1652,7 @@ RRF融合 ^tx00044x
       "versionNonce": 10047,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242447,
       "link": null,
       "locked": false,
       "points": [
@@ -1662,7 +1662,7 @@ RRF融合 ^tx00044x
         ],
         [
           92.0,
-          0
+          0.0
         ]
       ],
       "lastCommittedPoint": null,
@@ -1683,7 +1683,7 @@ RRF融合 ^tx00044x
       "id": "ar00040x",
       "type": "arrow",
       "x": 946.5,
-      "y": 415,
+      "y": 415.0,
       "width": 92.0,
       "height": 0,
       "angle": 0,
@@ -1704,7 +1704,7 @@ RRF融合 ^tx00044x
       "versionNonce": 10298,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242447,
       "link": null,
       "locked": false,
       "points": [
@@ -1714,7 +1714,7 @@ RRF融合 ^tx00044x
         ],
         [
           92.0,
-          0
+          0.0
         ]
       ],
       "lastCommittedPoint": null,
@@ -1735,7 +1735,7 @@ RRF融合 ^tx00044x
       "id": "ar00041x",
       "type": "arrow",
       "x": 1368.5,
-      "y": 415,
+      "y": 415.0,
       "width": 97.0,
       "height": 0,
       "angle": 0,
@@ -1761,7 +1761,7 @@ RRF融合 ^tx00044x
           "type": "text"
         }
       ],
-      "updated": 1700000000000,
+      "updated": 1796020242447,
       "link": null,
       "locked": false,
       "points": [
@@ -1771,7 +1771,7 @@ RRF融合 ^tx00044x
         ],
         [
           -97.0,
-          0
+          0.0
         ]
       ],
       "lastCommittedPoint": null,
@@ -1811,7 +1811,7 @@ RRF融合 ^tx00044x
       "versionNonce": 10800,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242447,
       "link": null,
       "locked": false,
       "text": "ACL隔离检索",
@@ -1826,7 +1826,7 @@ RRF融合 ^tx00044x
     {
       "id": "ar00043x",
       "type": "arrow",
-      "x": 1155,
+      "x": 1155.0,
       "y": 468.0,
       "width": 0,
       "height": 114.0,
@@ -1853,7 +1853,7 @@ RRF融合 ^tx00044x
           "type": "text"
         }
       ],
-      "updated": 1700000000000,
+      "updated": 1796020242447,
       "link": null,
       "locked": false,
       "points": [
@@ -1862,7 +1862,7 @@ RRF融合 ^tx00044x
           0.0
         ],
         [
-          0,
+          0.0,
           114.0
         ]
       ],
@@ -1903,7 +1903,7 @@ RRF融合 ^tx00044x
       "versionNonce": 11302,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242447,
       "link": null,
       "locked": false,
       "text": "RRF融合",
@@ -1919,7 +1919,7 @@ RRF融合 ^tx00044x
       "id": "ar00045x",
       "type": "arrow",
       "x": 1038.5,
-      "y": 635,
+      "y": 635.0,
       "width": 97.0,
       "height": 0,
       "angle": 0,
@@ -1940,7 +1940,7 @@ RRF融合 ^tx00044x
       "versionNonce": 11553,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242447,
       "link": null,
       "locked": false,
       "points": [
@@ -1950,7 +1950,7 @@ RRF融合 ^tx00044x
         ],
         [
           -97.0,
-          0
+          0.0
         ]
       ],
       "lastCommittedPoint": null,
@@ -1971,7 +1971,7 @@ RRF融合 ^tx00044x
       "id": "ar00046x",
       "type": "arrow",
       "x": 718.5,
-      "y": 635,
+      "y": 635.0,
       "width": 97.0,
       "height": 0,
       "angle": 0,
@@ -1992,7 +1992,7 @@ RRF融合 ^tx00044x
       "versionNonce": 11804,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242447,
       "link": null,
       "locked": false,
       "points": [
@@ -2002,7 +2002,7 @@ RRF融合 ^tx00044x
         ],
         [
           -97.0,
-          0
+          0.0
         ]
       ],
       "lastCommittedPoint": null,
@@ -2023,7 +2023,7 @@ RRF融合 ^tx00044x
       "id": "ar00047x",
       "type": "arrow",
       "x": 388.5,
-      "y": 635,
+      "y": 635.0,
       "width": 97.0,
       "height": 0,
       "angle": 0,
@@ -2044,7 +2044,7 @@ RRF融合 ^tx00044x
       "versionNonce": 12055,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242447,
       "link": null,
       "locked": false,
       "points": [
@@ -2054,7 +2054,7 @@ RRF融合 ^tx00044x
         ],
         [
           -97.0,
-          0
+          0.0
         ]
       ],
       "lastCommittedPoint": null,
@@ -2075,7 +2075,7 @@ RRF融合 ^tx00044x
       "id": "ar00048x",
       "type": "arrow",
       "x": 1271.5,
-      "y": 635,
+      "y": 635.0,
       "width": 92.0,
       "height": 0,
       "angle": 0,
@@ -2101,7 +2101,7 @@ RRF融合 ^tx00044x
           "type": "text"
         }
       ],
-      "updated": 1700000000000,
+      "updated": 1796020242447,
       "link": null,
       "locked": false,
       "points": [
@@ -2111,7 +2111,7 @@ RRF融合 ^tx00044x
         ],
         [
           92.0,
-          0
+          0.0
         ]
       ],
       "lastCommittedPoint": null,
@@ -2151,7 +2151,7 @@ RRF融合 ^tx00044x
       "versionNonce": 12557,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242447,
       "link": null,
       "locked": false,
       "text": "低分",
@@ -2166,10 +2166,10 @@ RRF融合 ^tx00044x
     {
       "id": "ar00050x",
       "type": "arrow",
-      "x": 1402,
-      "y": 597,
-      "width": 169.0,
-      "height": 144.0,
+      "x": 1405,
+      "y": 594,
+      "width": 170.0,
+      "height": 138.0,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -2193,7 +2193,7 @@ RRF融合 ^tx00044x
           "type": "text"
         }
       ],
-      "updated": 1700000000000,
+      "updated": 1796020242447,
       "link": null,
       "locked": false,
       "points": [
@@ -2202,8 +2202,8 @@ RRF融合 ^tx00044x
           0.0
         ],
         [
-          -169,
-          -144
+          -170,
+          -138
         ]
       ],
       "lastCommittedPoint": null,
@@ -2223,7 +2223,7 @@ RRF融合 ^tx00044x
     {
       "id": "tx00051x",
       "type": "text",
-      "x": 1298.0,
+      "x": 1300.5,
       "y": 515.62,
       "width": 39.0,
       "height": 18.75,
@@ -2243,7 +2243,7 @@ RRF融合 ^tx00044x
       "versionNonce": 13059,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242447,
       "link": null,
       "locked": false,
       "text": "重检",
@@ -2259,9 +2259,9 @@ RRF融合 ^tx00044x
       "id": "ar00052x",
       "type": "arrow",
       "x": 750,
-      "y": 451,
-      "width": 462.0,
-      "height": 144.0,
+      "y": 456,
+      "width": 485.0,
+      "height": 132.0,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -2285,7 +2285,7 @@ RRF融合 ^tx00044x
           "type": "text"
         }
       ],
-      "updated": 1700000000000,
+      "updated": 1796020242447,
       "link": null,
       "locked": false,
       "points": [
@@ -2294,8 +2294,8 @@ RRF融合 ^tx00044x
           0.0
         ],
         [
-          -462,
-          144
+          -485,
+          132
         ]
       ],
       "lastCommittedPoint": null,
@@ -2315,8 +2315,8 @@ RRF融合 ^tx00044x
     {
       "id": "tx00053x",
       "type": "text",
-      "x": 495.6,
-      "y": 506.42,
+      "x": 461.0,
+      "y": 512.62,
       "width": 93.0,
       "height": 18.75,
       "angle": 0,
@@ -2335,7 +2335,7 @@ RRF融合 ^tx00044x
       "versionNonce": 13561,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242447,
       "link": null,
       "locked": false,
       "text": "缓存命中直出",

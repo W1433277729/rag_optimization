@@ -36,24 +36,31 @@ LLM 主体识别
 上下文增强
 BGE-M3 向量化 ^tx01017x
 
-无空窗热切换
-入库图谱清缓存 ^tx01019x
+Milvus 热切换
+删旧清缓存 ^tx01019x
+
+知识图谱入库
+三元组热切换 ^tx01021x
+
+Milvus + 缓存
+切片/图谱/失效 ^tx01023x
 
 MongoDB 父块库
-+ MinIO 图床 ^tx01021x
++ MinIO 图床 ^tx01025x
 
-Milvus + MongoDB
-+ 轻量三元组库 ^tx01023x
+.pdf ^tx01028x
 
-.pdf ^tx01026x
+Hash未变 ^tx01031x
 
-Hash未变 ^tx01029x
+.md直通 ^tx01033x
 
-.md直通 ^tx01031x
+父块落库 ^tx01039x
 
-父块落库 ^tx01037x
+增强通道 ^tx01041x
 
-热切/图谱入库 ^tx01039x
+热切换入库 ^tx01043x
+
+三元组入库 ^tx01045x
 
 %%
 ## Drawing
@@ -86,7 +93,7 @@ Hash未变 ^tx01029x
       "versionNonce": 509,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242449,
       "link": null,
       "locked": false,
       "text": "企业级 RAG 离线导入流程图",
@@ -102,7 +109,7 @@ Hash未变 ^tx01029x
       "id": "nd01002x",
       "type": "rectangle",
       "x": 440.0,
-      "y": 51.0,
+      "y": 78.0,
       "width": 190,
       "height": 74,
       "angle": 0,
@@ -128,11 +135,11 @@ Hash未变 ^tx01029x
           "type": "text"
         },
         {
-          "id": "ar01028x",
+          "id": "ar01030x",
           "type": "arrow"
         }
       ],
-      "updated": 1700000000000,
+      "updated": 1796020242449,
       "link": null,
       "locked": false
     },
@@ -140,7 +147,7 @@ Hash未变 ^tx01029x
       "id": "tx01003x",
       "type": "text",
       "x": 450.0,
-      "y": 65.5,
+      "y": 92.5,
       "width": 170,
       "height": 45.0,
       "angle": 0,
@@ -159,7 +166,7 @@ Hash未变 ^tx01029x
       "versionNonce": 1011,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242449,
       "link": null,
       "locked": false,
       "text": "直接结束\n(重复跳过)",
@@ -175,7 +182,7 @@ Hash未变 ^tx01029x
       "id": "nd01004x",
       "type": "rectangle",
       "x": 92.5,
-      "y": 221.0,
+      "y": 246.0,
       "width": 215,
       "height": 88,
       "angle": 0,
@@ -201,11 +208,11 @@ Hash未变 ^tx01029x
           "type": "text"
         },
         {
-          "id": "ar01024x",
+          "id": "ar01026x",
           "type": "arrow"
         }
       ],
-      "updated": 1700000000000,
+      "updated": 1796020242449,
       "link": null,
       "locked": false
     },
@@ -213,7 +220,7 @@ Hash未变 ^tx01029x
       "id": "tx01005x",
       "type": "text",
       "x": 102.5,
-      "y": 242.5,
+      "y": 267.5,
       "width": 195,
       "height": 45.0,
       "angle": 0,
@@ -232,7 +239,7 @@ Hash未变 ^tx01029x
       "versionNonce": 1513,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242449,
       "link": null,
       "locked": false,
       "text": "上传文档\n(租户/角色)",
@@ -248,7 +255,7 @@ Hash未变 ^tx01029x
       "id": "nd01006x",
       "type": "ellipse",
       "x": 422.5,
-      "y": 216.0,
+      "y": 241.0,
       "width": 225,
       "height": 98,
       "angle": 0,
@@ -274,23 +281,23 @@ Hash未变 ^tx01029x
           "type": "text"
         },
         {
-          "id": "ar01024x",
+          "id": "ar01026x",
           "type": "arrow"
         },
         {
-          "id": "ar01025x",
-          "type": "arrow"
-        },
-        {
-          "id": "ar01028x",
+          "id": "ar01027x",
           "type": "arrow"
         },
         {
           "id": "ar01030x",
           "type": "arrow"
+        },
+        {
+          "id": "ar01032x",
+          "type": "arrow"
         }
       ],
-      "updated": 1700000000000,
+      "updated": 1796020242449,
       "link": "[[导入/01_入口校验与去重.md]]",
       "locked": false
     },
@@ -298,7 +305,7 @@ Hash未变 ^tx01029x
       "id": "tx01007x",
       "type": "text",
       "x": 432.5,
-      "y": 242.5,
+      "y": 267.5,
       "width": 205,
       "height": 45.0,
       "angle": 0,
@@ -317,7 +324,7 @@ Hash未变 ^tx01029x
       "versionNonce": 2015,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242449,
       "link": null,
       "locked": false,
       "text": "入口校验\nSHA-256去重",
@@ -333,7 +340,7 @@ Hash未变 ^tx01029x
       "id": "nd01008x",
       "type": "ellipse",
       "x": 757.5,
-      "y": 216.0,
+      "y": 241.0,
       "width": 225,
       "height": 98,
       "angle": 0,
@@ -359,15 +366,15 @@ Hash未变 ^tx01029x
           "type": "text"
         },
         {
-          "id": "ar01025x",
+          "id": "ar01027x",
           "type": "arrow"
         },
         {
-          "id": "ar01027x",
+          "id": "ar01029x",
           "type": "arrow"
         }
       ],
-      "updated": 1700000000000,
+      "updated": 1796020242449,
       "link": "[[导入/02_PDF转Markdown.md]]",
       "locked": false
     },
@@ -375,7 +382,7 @@ Hash未变 ^tx01029x
       "id": "tx01009x",
       "type": "text",
       "x": 767.5,
-      "y": 242.5,
+      "y": 267.5,
       "width": 205,
       "height": 45.0,
       "angle": 0,
@@ -394,7 +401,7 @@ Hash未变 ^tx01029x
       "versionNonce": 2517,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242449,
       "link": null,
       "locked": false,
       "text": "MinerU 解析\nPDF 转 MD",
@@ -410,7 +417,7 @@ Hash未变 ^tx01029x
       "id": "nd01010x",
       "type": "ellipse",
       "x": 1092.5,
-      "y": 216.0,
+      "y": 241.0,
       "width": 225,
       "height": 98,
       "angle": 0,
@@ -436,19 +443,19 @@ Hash未变 ^tx01029x
           "type": "text"
         },
         {
-          "id": "ar01027x",
-          "type": "arrow"
-        },
-        {
-          "id": "ar01030x",
+          "id": "ar01029x",
           "type": "arrow"
         },
         {
           "id": "ar01032x",
           "type": "arrow"
+        },
+        {
+          "id": "ar01034x",
+          "type": "arrow"
         }
       ],
-      "updated": 1700000000000,
+      "updated": 1796020242449,
       "link": "[[导入/03_MD图片处理.md]]",
       "locked": false
     },
@@ -456,7 +463,7 @@ Hash未变 ^tx01029x
       "id": "tx01011x",
       "type": "text",
       "x": 1102.5,
-      "y": 242.5,
+      "y": 267.5,
       "width": 205,
       "height": 45.0,
       "angle": 0,
@@ -475,7 +482,7 @@ Hash未变 ^tx01029x
       "versionNonce": 3019,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242449,
       "link": null,
       "locked": false,
       "text": "VL 视觉摘要\nMinIO 图床替换",
@@ -491,7 +498,7 @@ Hash未变 ^tx01029x
       "id": "nd01012x",
       "type": "ellipse",
       "x": 1092.5,
-      "y": 441.0,
+      "y": 466.0,
       "width": 225,
       "height": 98,
       "angle": 0,
@@ -517,19 +524,19 @@ Hash未变 ^tx01029x
           "type": "text"
         },
         {
-          "id": "ar01032x",
+          "id": "ar01034x",
           "type": "arrow"
         },
         {
-          "id": "ar01033x",
+          "id": "ar01035x",
           "type": "arrow"
         },
         {
-          "id": "ar01036x",
+          "id": "ar01038x",
           "type": "arrow"
         }
       ],
-      "updated": 1700000000000,
+      "updated": 1796020242449,
       "link": "[[导入/04_文档切分.md]]",
       "locked": false
     },
@@ -537,7 +544,7 @@ Hash未变 ^tx01029x
       "id": "tx01013x",
       "type": "text",
       "x": 1102.5,
-      "y": 467.5,
+      "y": 492.5,
       "width": 205,
       "height": 45.0,
       "angle": 0,
@@ -556,7 +563,7 @@ Hash未变 ^tx01029x
       "versionNonce": 3521,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242449,
       "link": null,
       "locked": false,
       "text": "表格防腰斩\n父子切分",
@@ -572,7 +579,7 @@ Hash未变 ^tx01029x
       "id": "nd01014x",
       "type": "ellipse",
       "x": 757.5,
-      "y": 441.0,
+      "y": 466.0,
       "width": 225,
       "height": 98,
       "angle": 0,
@@ -598,15 +605,15 @@ Hash未变 ^tx01029x
           "type": "text"
         },
         {
-          "id": "ar01033x",
+          "id": "ar01035x",
           "type": "arrow"
         },
         {
-          "id": "ar01034x",
+          "id": "ar01036x",
           "type": "arrow"
         }
       ],
-      "updated": 1700000000000,
+      "updated": 1796020242449,
       "link": "[[导入/05_主体识别.md]]",
       "locked": false
     },
@@ -614,7 +621,7 @@ Hash未变 ^tx01029x
       "id": "tx01015x",
       "type": "text",
       "x": 767.5,
-      "y": 467.5,
+      "y": 492.5,
       "width": 205,
       "height": 45.0,
       "angle": 0,
@@ -633,7 +640,7 @@ Hash未变 ^tx01029x
       "versionNonce": 4023,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242449,
       "link": null,
       "locked": false,
       "text": "LLM 主体识别\n与商品名向量",
@@ -649,7 +656,7 @@ Hash未变 ^tx01029x
       "id": "nd01016x",
       "type": "ellipse",
       "x": 422.5,
-      "y": 441.0,
+      "y": 466.0,
       "width": 225,
       "height": 98,
       "angle": 0,
@@ -675,15 +682,15 @@ Hash未变 ^tx01029x
           "type": "text"
         },
         {
-          "id": "ar01034x",
+          "id": "ar01036x",
           "type": "arrow"
         },
         {
-          "id": "ar01035x",
+          "id": "ar01037x",
           "type": "arrow"
         }
       ],
-      "updated": 1700000000000,
+      "updated": 1796020242449,
       "link": "[[导入/06_BGE双路向量化.md]]",
       "locked": false
     },
@@ -691,7 +698,7 @@ Hash未变 ^tx01029x
       "id": "tx01017x",
       "type": "text",
       "x": 432.5,
-      "y": 467.5,
+      "y": 492.5,
       "width": 205,
       "height": 45.0,
       "angle": 0,
@@ -710,7 +717,7 @@ Hash未变 ^tx01029x
       "versionNonce": 4525,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242449,
       "link": null,
       "locked": false,
       "text": "上下文增强\nBGE-M3 向量化",
@@ -726,7 +733,7 @@ Hash未变 ^tx01029x
       "id": "nd01018x",
       "type": "ellipse",
       "x": 87.5,
-      "y": 441.0,
+      "y": 466.0,
       "width": 225,
       "height": 98,
       "angle": 0,
@@ -752,15 +759,19 @@ Hash未变 ^tx01029x
           "type": "text"
         },
         {
-          "id": "ar01035x",
+          "id": "ar01037x",
           "type": "arrow"
         },
         {
-          "id": "ar01038x",
+          "id": "ar01040x",
+          "type": "arrow"
+        },
+        {
+          "id": "ar01042x",
           "type": "arrow"
         }
       ],
-      "updated": 1700000000000,
+      "updated": 1796020242449,
       "link": "[[导入/07_Milvus入库热切换.md]]",
       "locked": false
     },
@@ -768,7 +779,7 @@ Hash未变 ^tx01029x
       "id": "tx01019x",
       "type": "text",
       "x": 97.5,
-      "y": 467.5,
+      "y": 492.5,
       "width": 205,
       "height": 45.0,
       "angle": 0,
@@ -787,28 +798,28 @@ Hash未变 ^tx01029x
       "versionNonce": 5027,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242449,
       "link": null,
       "locked": false,
-      "text": "无空窗热切换\n入库图谱清缓存",
+      "text": "Milvus 热切换\n删旧清缓存",
       "fontSize": 18,
       "fontFamily": 1,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "nd01018x",
-      "originalText": "无空窗热切换\n入库图谱清缓存",
+      "originalText": "Milvus 热切换\n删旧清缓存",
       "lineHeight": 1.25
     },
     {
       "id": "nd01020x",
-      "type": "rectangle",
-      "x": 1097.5,
-      "y": 666.0,
-      "width": 215,
-      "height": 88,
+      "type": "ellipse",
+      "x": 87.5,
+      "y": 686.0,
+      "width": 225,
+      "height": 98,
       "angle": 0,
       "strokeColor": "#1e1e1e",
-      "backgroundColor": "#a5d8ff",
+      "backgroundColor": "#e5dbff",
       "fillStyle": "solid",
       "strokeWidth": 2,
       "strokeStyle": "solid",
@@ -817,7 +828,7 @@ Hash未变 ^tx01029x
       "groupIds": [],
       "frameId": null,
       "roundness": {
-        "type": 3
+        "type": 2
       },
       "seed": 2888,
       "version": 1,
@@ -829,20 +840,24 @@ Hash未变 ^tx01029x
           "type": "text"
         },
         {
-          "id": "ar01036x",
+          "id": "ar01040x",
+          "type": "arrow"
+        },
+        {
+          "id": "ar01044x",
           "type": "arrow"
         }
       ],
-      "updated": 1700000000000,
-      "link": null,
+      "updated": 1796020242449,
+      "link": "[[导入/08_知识图谱入库.md]]",
       "locked": false
     },
     {
       "id": "tx01021x",
       "type": "text",
-      "x": 1107.5,
-      "y": 687.5,
-      "width": 195,
+      "x": 97.5,
+      "y": 712.5,
+      "width": 205,
       "height": 45.0,
       "angle": 0,
       "strokeColor": "#1e1e1e",
@@ -860,24 +875,24 @@ Hash未变 ^tx01029x
       "versionNonce": 5529,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242449,
       "link": null,
       "locked": false,
-      "text": "MongoDB 父块库\n+ MinIO 图床",
+      "text": "知识图谱入库\n三元组热切换",
       "fontSize": 18,
       "fontFamily": 1,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "nd01020x",
-      "originalText": "MongoDB 父块库\n+ MinIO 图床",
+      "originalText": "知识图谱入库\n三元组热切换",
       "lineHeight": 1.25
     },
     {
       "id": "nd01022x",
       "type": "rectangle",
-      "x": 92.5,
-      "y": 666.0,
-      "width": 215,
+      "x": 425.0,
+      "y": 691.0,
+      "width": 220,
       "height": 88,
       "angle": 0,
       "strokeColor": "#1e1e1e",
@@ -902,20 +917,24 @@ Hash未变 ^tx01029x
           "type": "text"
         },
         {
-          "id": "ar01038x",
+          "id": "ar01042x",
+          "type": "arrow"
+        },
+        {
+          "id": "ar01044x",
           "type": "arrow"
         }
       ],
-      "updated": 1700000000000,
-      "link": "[[导入/08_知识图谱入库.md]]",
+      "updated": 1796020242449,
+      "link": null,
       "locked": false
     },
     {
       "id": "tx01023x",
       "type": "text",
-      "x": 102.5,
-      "y": 687.5,
-      "width": 195,
+      "x": 435.0,
+      "y": 712.5,
+      "width": 200,
       "height": 45.0,
       "angle": 0,
       "strokeColor": "#1e1e1e",
@@ -933,23 +952,96 @@ Hash未变 ^tx01029x
       "versionNonce": 6031,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242449,
       "link": null,
       "locked": false,
-      "text": "Milvus + MongoDB\n+ 轻量三元组库",
+      "text": "Milvus + 缓存\n切片/图谱/失效",
       "fontSize": 18,
       "fontFamily": 1,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "nd01022x",
-      "originalText": "Milvus + MongoDB\n+ 轻量三元组库",
+      "originalText": "Milvus + 缓存\n切片/图谱/失效",
       "lineHeight": 1.25
     },
     {
-      "id": "ar01024x",
+      "id": "nd01024x",
+      "type": "rectangle",
+      "x": 1097.5,
+      "y": 691.0,
+      "width": 215,
+      "height": 88,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#a5d8ff",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 3436,
+      "version": 1,
+      "versionNonce": 6282,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "tx01025x",
+          "type": "text"
+        },
+        {
+          "id": "ar01038x",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1796020242449,
+      "link": null,
+      "locked": false
+    },
+    {
+      "id": "tx01025x",
+      "type": "text",
+      "x": 1107.5,
+      "y": 712.5,
+      "width": 195,
+      "height": 45.0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "roundness": null,
+      "seed": 3573,
+      "version": 1,
+      "versionNonce": 6533,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1796020242449,
+      "link": null,
+      "locked": false,
+      "text": "MongoDB 父块库\n+ MinIO 图床",
+      "fontSize": 18,
+      "fontFamily": 1,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "nd01024x",
+      "originalText": "MongoDB 父块库\n+ MinIO 图床",
+      "lineHeight": 1.25
+    },
+    {
+      "id": "ar01026x",
       "type": "arrow",
       "x": 311.5,
-      "y": 265,
+      "y": 290.0,
       "width": 107.0,
       "height": 0,
       "angle": 0,
@@ -965,12 +1057,12 @@ Hash未变 ^tx01029x
       "roundness": {
         "type": 2
       },
-      "seed": 3436,
+      "seed": 3710,
       "version": 1,
-      "versionNonce": 6282,
+      "versionNonce": 6784,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242449,
       "link": null,
       "locked": false,
       "points": [
@@ -980,7 +1072,7 @@ Hash未变 ^tx01029x
         ],
         [
           107.0,
-          0
+          0.0
         ]
       ],
       "lastCommittedPoint": null,
@@ -998,102 +1090,10 @@ Hash未变 ^tx01029x
       "endArrowhead": "arrow"
     },
     {
-      "id": "ar01025x",
-      "type": "arrow",
-      "x": 651.5,
-      "y": 265,
-      "width": 102.0,
-      "height": 0,
-      "angle": 0,
-      "strokeColor": "#1e1e1e",
-      "backgroundColor": "transparent",
-      "fillStyle": "solid",
-      "strokeWidth": 2,
-      "strokeStyle": "solid",
-      "roughness": 1,
-      "opacity": 100,
-      "groupIds": [],
-      "frameId": null,
-      "roundness": {
-        "type": 2
-      },
-      "seed": 3573,
-      "version": 1,
-      "versionNonce": 6533,
-      "isDeleted": false,
-      "boundElements": [
-        {
-          "id": "tx01026x",
-          "type": "text"
-        }
-      ],
-      "updated": 1700000000000,
-      "link": null,
-      "locked": false,
-      "points": [
-        [
-          0.0,
-          0.0
-        ],
-        [
-          102.0,
-          0
-        ]
-      ],
-      "lastCommittedPoint": null,
-      "startBinding": {
-        "elementId": "nd01006x",
-        "focus": 0,
-        "gap": 4
-      },
-      "endBinding": {
-        "elementId": "nd01008x",
-        "focus": 0,
-        "gap": 4
-      },
-      "startArrowhead": null,
-      "endArrowhead": "arrow"
-    },
-    {
-      "id": "tx01026x",
-      "type": "text",
-      "x": 669.5,
-      "y": 255.62,
-      "width": 66.0,
-      "height": 18.75,
-      "angle": 0,
-      "strokeColor": "#1e1e1e",
-      "backgroundColor": "transparent",
-      "fillStyle": "solid",
-      "strokeWidth": 2,
-      "strokeStyle": "solid",
-      "roughness": 1,
-      "opacity": 100,
-      "groupIds": [],
-      "frameId": null,
-      "roundness": null,
-      "seed": 3710,
-      "version": 1,
-      "versionNonce": 6784,
-      "isDeleted": false,
-      "boundElements": [],
-      "updated": 1700000000000,
-      "link": null,
-      "locked": false,
-      "text": ".pdf",
-      "fontSize": 15,
-      "fontFamily": 1,
-      "textAlign": "center",
-      "verticalAlign": "middle",
-      "containerId": "ar01025x",
-      "originalText": ".pdf",
-      "lineHeight": 1.25
-    },
-    {
       "id": "ar01027x",
       "type": "arrow",
-      "x": 986.5,
-      "y": 265,
+      "x": 651.5,
+      "y": 290.0,
       "width": 102.0,
       "height": 0,
       "angle": 0,
@@ -1113,8 +1113,13 @@ Hash未变 ^tx01029x
       "version": 1,
       "versionNonce": 7035,
       "isDeleted": false,
-      "boundElements": [],
-      "updated": 1700000000000,
+      "boundElements": [
+        {
+          "id": "tx01028x",
+          "type": "text"
+        }
+      ],
+      "updated": 1796020242449,
       "link": null,
       "locked": false,
       "points": [
@@ -1124,7 +1129,94 @@ Hash未变 ^tx01029x
         ],
         [
           102.0,
-          0
+          0.0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "nd01006x",
+        "focus": 0,
+        "gap": 4
+      },
+      "endBinding": {
+        "elementId": "nd01008x",
+        "focus": 0,
+        "gap": 4
+      },
+      "startArrowhead": null,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "tx01028x",
+      "type": "text",
+      "x": 669.5,
+      "y": 280.62,
+      "width": 66.0,
+      "height": 18.75,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "roundness": null,
+      "seed": 3984,
+      "version": 1,
+      "versionNonce": 7286,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1796020242449,
+      "link": null,
+      "locked": false,
+      "text": ".pdf",
+      "fontSize": 15,
+      "fontFamily": 1,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "ar01027x",
+      "originalText": ".pdf",
+      "lineHeight": 1.25
+    },
+    {
+      "id": "ar01029x",
+      "type": "arrow",
+      "x": 986.5,
+      "y": 290.0,
+      "width": 102.0,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "roundness": {
+        "type": 2
+      },
+      "seed": 4121,
+      "version": 1,
+      "versionNonce": 7537,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1796020242449,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          102.0,
+          0.0
         ]
       ],
       "lastCommittedPoint": null,
@@ -1142,104 +1234,12 @@ Hash未变 ^tx01029x
       "endArrowhead": "arrow"
     },
     {
-      "id": "ar01028x",
-      "type": "arrow",
-      "x": 535,
-      "y": 212.0,
-      "width": 0,
-      "height": 83.0,
-      "angle": 0,
-      "strokeColor": "#1e1e1e",
-      "backgroundColor": "transparent",
-      "fillStyle": "solid",
-      "strokeWidth": 2,
-      "strokeStyle": "dashed",
-      "roughness": 1,
-      "opacity": 100,
-      "groupIds": [],
-      "frameId": null,
-      "roundness": {
-        "type": 2
-      },
-      "seed": 3984,
-      "version": 1,
-      "versionNonce": 7286,
-      "isDeleted": false,
-      "boundElements": [
-        {
-          "id": "tx01029x",
-          "type": "text"
-        }
-      ],
-      "updated": 1700000000000,
-      "link": null,
-      "locked": false,
-      "points": [
-        [
-          0.0,
-          0.0
-        ],
-        [
-          0,
-          -83.0
-        ]
-      ],
-      "lastCommittedPoint": null,
-      "startBinding": {
-        "elementId": "nd01006x",
-        "focus": 0,
-        "gap": 4
-      },
-      "endBinding": {
-        "elementId": "nd01002x",
-        "focus": 0,
-        "gap": 4
-      },
-      "startArrowhead": null,
-      "endArrowhead": "arrow"
-    },
-    {
-      "id": "tx01029x",
-      "type": "text",
-      "x": 488.5,
-      "y": 161.12,
-      "width": 93.0,
-      "height": 18.75,
-      "angle": 0,
-      "strokeColor": "#1e1e1e",
-      "backgroundColor": "transparent",
-      "fillStyle": "solid",
-      "strokeWidth": 2,
-      "strokeStyle": "solid",
-      "roughness": 1,
-      "opacity": 100,
-      "groupIds": [],
-      "frameId": null,
-      "roundness": null,
-      "seed": 4121,
-      "version": 1,
-      "versionNonce": 7537,
-      "isDeleted": false,
-      "boundElements": [],
-      "updated": 1700000000000,
-      "link": null,
-      "locked": false,
-      "text": "Hash未变",
-      "fontSize": 15,
-      "fontFamily": 1,
-      "textAlign": "center",
-      "verticalAlign": "middle",
-      "containerId": "ar01028x",
-      "originalText": "Hash未变",
-      "lineHeight": 1.25
-    },
-    {
       "id": "ar01030x",
       "type": "arrow",
-      "x": 610,
-      "y": 227,
-      "width": 575.0,
-      "height": 62.0,
+      "x": 535.0,
+      "y": 237.0,
+      "width": 0,
+      "height": 81.0,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -1263,7 +1263,7 @@ Hash未变 ^tx01029x
           "type": "text"
         }
       ],
-      "updated": 1700000000000,
+      "updated": 1796020242449,
       "link": null,
       "locked": false,
       "points": [
@@ -1272,16 +1272,8 @@ Hash未变 ^tx01029x
           0.0
         ],
         [
-          0,
-          -62
-        ],
-        [
-          575,
-          -62
-        ],
-        [
-          575,
-          -15.0
+          0.0,
+          -81.0
         ]
       ],
       "lastCommittedPoint": null,
@@ -1291,7 +1283,7 @@ Hash未变 ^tx01029x
         "gap": 4
       },
       "endBinding": {
-        "elementId": "nd01010x",
+        "elementId": "nd01002x",
         "focus": 0,
         "gap": 4
       },
@@ -1301,9 +1293,9 @@ Hash未变 ^tx01029x
     {
       "id": "tx01031x",
       "type": "text",
-      "x": 857.75,
-      "y": 155.62,
-      "width": 79.5,
+      "x": 488.5,
+      "y": 187.12,
+      "width": 93.0,
       "height": 18.75,
       "angle": 0,
       "strokeColor": "#1e1e1e",
@@ -1321,31 +1313,31 @@ Hash未变 ^tx01029x
       "versionNonce": 8039,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242449,
       "link": null,
       "locked": false,
-      "text": ".md直通",
+      "text": "Hash未变",
       "fontSize": 15,
       "fontFamily": 1,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "ar01030x",
-      "originalText": ".md直通",
+      "originalText": "Hash未变",
       "lineHeight": 1.25
     },
     {
       "id": "ar01032x",
       "type": "arrow",
-      "x": 1205,
-      "y": 318.0,
-      "width": 0,
-      "height": 119.0,
+      "x": 612,
+      "y": 245,
+      "width": 516.0,
+      "height": 80.0,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 2,
-      "strokeStyle": "solid",
+      "strokeStyle": "dashed",
       "roughness": 1,
       "opacity": 100,
       "groupIds": [],
@@ -1357,8 +1349,13 @@ Hash未变 ^tx01029x
       "version": 1,
       "versionNonce": 8290,
       "isDeleted": false,
-      "boundElements": [],
-      "updated": 1700000000000,
+      "boundElements": [
+        {
+          "id": "tx01033x",
+          "type": "text"
+        }
+      ],
+      "updated": 1796020242449,
       "link": null,
       "locked": false,
       "points": [
@@ -1367,18 +1364,22 @@ Hash未变 ^tx01029x
           0.0
         ],
         [
-          0,
-          119.0
+          258,
+          -80
+        ],
+        [
+          516,
+          0
         ]
       ],
       "lastCommittedPoint": null,
       "startBinding": {
-        "elementId": "nd01010x",
+        "elementId": "nd01006x",
         "focus": 0,
         "gap": 4
       },
       "endBinding": {
-        "elementId": "nd01012x",
+        "elementId": "nd01010x",
         "focus": 0,
         "gap": 4
       },
@@ -1386,12 +1387,12 @@ Hash未变 ^tx01029x
       "endArrowhead": "arrow"
     },
     {
-      "id": "ar01033x",
-      "type": "arrow",
-      "x": 1088.5,
-      "y": 490,
-      "width": 102.0,
-      "height": 0,
+      "id": "tx01033x",
+      "type": "text",
+      "x": 701.25,
+      "y": 195.62,
+      "width": 79.5,
+      "height": 18.75,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -1402,48 +1403,31 @@ Hash未变 ^tx01029x
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "roundness": {
-        "type": 2
-      },
+      "roundness": null,
       "seed": 4669,
       "version": 1,
       "versionNonce": 8541,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242449,
       "link": null,
       "locked": false,
-      "points": [
-        [
-          0.0,
-          0.0
-        ],
-        [
-          -102.0,
-          0
-        ]
-      ],
-      "lastCommittedPoint": null,
-      "startBinding": {
-        "elementId": "nd01012x",
-        "focus": 0,
-        "gap": 4
-      },
-      "endBinding": {
-        "elementId": "nd01014x",
-        "focus": 0,
-        "gap": 4
-      },
-      "startArrowhead": null,
-      "endArrowhead": "arrow"
+      "text": ".md直通",
+      "fontSize": 15,
+      "fontFamily": 1,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "ar01032x",
+      "originalText": ".md直通",
+      "lineHeight": 1.25
     },
     {
       "id": "ar01034x",
       "type": "arrow",
-      "x": 753.5,
-      "y": 490,
-      "width": 102.0,
-      "height": 0,
+      "x": 1205.0,
+      "y": 343.0,
+      "width": 0,
+      "height": 119.0,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -1462,7 +1446,7 @@ Hash未变 ^tx01029x
       "versionNonce": 8792,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242449,
       "link": null,
       "locked": false,
       "points": [
@@ -1471,18 +1455,18 @@ Hash未变 ^tx01029x
           0.0
         ],
         [
-          -102.0,
-          0
+          0.0,
+          119.0
         ]
       ],
       "lastCommittedPoint": null,
       "startBinding": {
-        "elementId": "nd01014x",
+        "elementId": "nd01010x",
         "focus": 0,
         "gap": 4
       },
       "endBinding": {
-        "elementId": "nd01016x",
+        "elementId": "nd01012x",
         "focus": 0,
         "gap": 4
       },
@@ -1492,8 +1476,8 @@ Hash未变 ^tx01029x
     {
       "id": "ar01035x",
       "type": "arrow",
-      "x": 418.5,
-      "y": 490,
+      "x": 1088.5,
+      "y": 515.0,
       "width": 102.0,
       "height": 0,
       "angle": 0,
@@ -1514,7 +1498,7 @@ Hash未变 ^tx01029x
       "versionNonce": 9043,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242449,
       "link": null,
       "locked": false,
       "points": [
@@ -1524,17 +1508,17 @@ Hash未变 ^tx01029x
         ],
         [
           -102.0,
-          0
+          0.0
         ]
       ],
       "lastCommittedPoint": null,
       "startBinding": {
-        "elementId": "nd01016x",
+        "elementId": "nd01012x",
         "focus": 0,
         "gap": 4
       },
       "endBinding": {
-        "elementId": "nd01018x",
+        "elementId": "nd01014x",
         "focus": 0,
         "gap": 4
       },
@@ -1544,10 +1528,10 @@ Hash未变 ^tx01029x
     {
       "id": "ar01036x",
       "type": "arrow",
-      "x": 1205,
-      "y": 543.0,
-      "width": 0,
-      "height": 119.0,
+      "x": 753.5,
+      "y": 515.0,
+      "width": 102.0,
+      "height": 0,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -1565,13 +1549,8 @@ Hash未变 ^tx01029x
       "version": 1,
       "versionNonce": 9294,
       "isDeleted": false,
-      "boundElements": [
-        {
-          "id": "tx01037x",
-          "type": "text"
-        }
-      ],
-      "updated": 1700000000000,
+      "boundElements": [],
+      "updated": 1796020242449,
       "link": null,
       "locked": false,
       "points": [
@@ -1580,18 +1559,18 @@ Hash未变 ^tx01029x
           0.0
         ],
         [
-          0,
-          119.0
+          -102.0,
+          0.0
         ]
       ],
       "lastCommittedPoint": null,
       "startBinding": {
-        "elementId": "nd01012x",
+        "elementId": "nd01014x",
         "focus": 0,
         "gap": 4
       },
       "endBinding": {
-        "elementId": "nd01020x",
+        "elementId": "nd01016x",
         "focus": 0,
         "gap": 4
       },
@@ -1599,12 +1578,12 @@ Hash未变 ^tx01029x
       "endArrowhead": "arrow"
     },
     {
-      "id": "tx01037x",
-      "type": "text",
-      "x": 1172.0,
-      "y": 593.12,
-      "width": 66.0,
-      "height": 18.75,
+      "id": "ar01037x",
+      "type": "arrow",
+      "x": 418.5,
+      "y": 515.0,
+      "width": 102.0,
+      "height": 0,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -1615,29 +1594,46 @@ Hash未变 ^tx01029x
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "roundness": null,
+      "roundness": {
+        "type": 2
+      },
       "seed": 5217,
       "version": 1,
       "versionNonce": 9545,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242449,
       "link": null,
       "locked": false,
-      "text": "父块落库",
-      "fontSize": 15,
-      "fontFamily": 1,
-      "textAlign": "center",
-      "verticalAlign": "middle",
-      "containerId": "ar01036x",
-      "originalText": "父块落库",
-      "lineHeight": 1.25
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -102.0,
+          0.0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "nd01016x",
+        "focus": 0,
+        "gap": 4
+      },
+      "endBinding": {
+        "elementId": "nd01018x",
+        "focus": 0,
+        "gap": 4
+      },
+      "startArrowhead": null,
+      "endArrowhead": "arrow"
     },
     {
       "id": "ar01038x",
       "type": "arrow",
-      "x": 200,
-      "y": 543.0,
+      "x": 1205.0,
+      "y": 568.0,
       "width": 0,
       "height": 119.0,
       "angle": 0,
@@ -1663,7 +1659,7 @@ Hash未变 ^tx01029x
           "type": "text"
         }
       ],
-      "updated": 1700000000000,
+      "updated": 1796020242449,
       "link": null,
       "locked": false,
       "points": [
@@ -1672,18 +1668,18 @@ Hash未变 ^tx01029x
           0.0
         ],
         [
-          0,
+          0.0,
           119.0
         ]
       ],
       "lastCommittedPoint": null,
       "startBinding": {
-        "elementId": "nd01018x",
+        "elementId": "nd01012x",
         "focus": 0,
         "gap": 4
       },
       "endBinding": {
-        "elementId": "nd01022x",
+        "elementId": "nd01024x",
         "focus": 0,
         "gap": 4
       },
@@ -1693,9 +1689,9 @@ Hash未变 ^tx01029x
     {
       "id": "tx01039x",
       "type": "text",
-      "x": 146.75,
-      "y": 593.12,
-      "width": 106.5,
+      "x": 1172.0,
+      "y": 618.12,
+      "width": 66.0,
       "height": 18.75,
       "angle": 0,
       "strokeColor": "#1e1e1e",
@@ -1713,16 +1709,292 @@ Hash未变 ^tx01029x
       "versionNonce": 10047,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242449,
       "link": null,
       "locked": false,
-      "text": "热切/图谱入库",
+      "text": "父块落库",
       "fontSize": 15,
       "fontFamily": 1,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "ar01038x",
-      "originalText": "热切/图谱入库",
+      "originalText": "父块落库",
+      "lineHeight": 1.25
+    },
+    {
+      "id": "ar01040x",
+      "type": "arrow",
+      "x": 200.0,
+      "y": 568.0,
+      "width": 0,
+      "height": 114.0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "dashed",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "roundness": {
+        "type": 2
+      },
+      "seed": 5628,
+      "version": 1,
+      "versionNonce": 10298,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "tx01041x",
+          "type": "text"
+        }
+      ],
+      "updated": 1796020242449,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          114.0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "nd01018x",
+        "focus": 0,
+        "gap": 4
+      },
+      "endBinding": {
+        "elementId": "nd01020x",
+        "focus": 0,
+        "gap": 4
+      },
+      "startArrowhead": null,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "tx01041x",
+      "type": "text",
+      "x": 167.0,
+      "y": 615.62,
+      "width": 66.0,
+      "height": 18.75,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "roundness": null,
+      "seed": 5765,
+      "version": 1,
+      "versionNonce": 10549,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1796020242449,
+      "link": null,
+      "locked": false,
+      "text": "增强通道",
+      "fontSize": 15,
+      "fontFamily": 1,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "ar01040x",
+      "originalText": "增强通道",
+      "lineHeight": 1.25
+    },
+    {
+      "id": "ar01042x",
+      "type": "arrow",
+      "x": 275,
+      "y": 558,
+      "width": 180.0,
+      "height": 130.0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "roundness": {
+        "type": 2
+      },
+      "seed": 5902,
+      "version": 1,
+      "versionNonce": 10800,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "tx01043x",
+          "type": "text"
+        }
+      ],
+      "updated": 1796020242449,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          180,
+          130
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "nd01018x",
+        "focus": 0,
+        "gap": 4
+      },
+      "endBinding": {
+        "elementId": "nd01022x",
+        "focus": 0,
+        "gap": 4
+      },
+      "startArrowhead": null,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "tx01043x",
+      "type": "text",
+      "x": 325.25,
+      "y": 613.62,
+      "width": 79.5,
+      "height": 18.75,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "roundness": null,
+      "seed": 6039,
+      "version": 1,
+      "versionNonce": 11051,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1796020242449,
+      "link": null,
+      "locked": false,
+      "text": "热切换入库",
+      "fontSize": 15,
+      "fontFamily": 1,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "ar01042x",
+      "originalText": "热切换入库",
+      "lineHeight": 1.25
+    },
+    {
+      "id": "ar01044x",
+      "type": "arrow",
+      "x": 316.5,
+      "y": 735.0,
+      "width": 104.5,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "dashed",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "roundness": {
+        "type": 2
+      },
+      "seed": 6176,
+      "version": 1,
+      "versionNonce": 11302,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "tx01045x",
+          "type": "text"
+        }
+      ],
+      "updated": 1796020242449,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          104.5,
+          0.0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "nd01020x",
+        "focus": 0,
+        "gap": 4
+      },
+      "endBinding": {
+        "elementId": "nd01022x",
+        "focus": 0,
+        "gap": 4
+      },
+      "startArrowhead": null,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "tx01045x",
+      "type": "text",
+      "x": 329.0,
+      "y": 725.62,
+      "width": 79.5,
+      "height": 18.75,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "roundness": null,
+      "seed": 6313,
+      "version": 1,
+      "versionNonce": 11553,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1796020242449,
+      "link": null,
+      "locked": false,
+      "text": "三元组入库",
+      "fontSize": 15,
+      "fontFamily": 1,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "ar01044x",
+      "originalText": "三元组入库",
       "lineHeight": 1.25
     }
   ],

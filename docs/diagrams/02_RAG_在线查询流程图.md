@@ -39,7 +39,7 @@ HyDE 假设检索
 RRF 融合
 (向量+HyDE) ^tx02019x
 
-8K Reranker
+跨编码器精排
 截断+父块回捞 ^tx02021x
 
 Agentic 反思
@@ -102,7 +102,7 @@ fast/std/deep ^tx02040x
       "versionNonce": 509,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false,
       "text": "企业级 RAG 在线查询流程图（横向）",
@@ -148,7 +148,7 @@ fast/std/deep ^tx02040x
           "type": "arrow"
         }
       ],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false
     },
@@ -175,7 +175,7 @@ fast/std/deep ^tx02040x
       "versionNonce": 1011,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false,
       "text": "用户提问\n(租户/角色)",
@@ -229,7 +229,7 @@ fast/std/deep ^tx02040x
           "type": "arrow"
         }
       ],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": "[[查询/01_实体确认与问题改写.md]]",
       "locked": false
     },
@@ -256,7 +256,7 @@ fast/std/deep ^tx02040x
       "versionNonce": 1513,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false,
       "text": "多轮指代消解\n商品实体确认",
@@ -322,7 +322,7 @@ fast/std/deep ^tx02040x
           "type": "arrow"
         }
       ],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": "[[查询/02_意图路由与语义缓存.md]]",
       "locked": false
     },
@@ -349,7 +349,7 @@ fast/std/deep ^tx02040x
       "versionNonce": 2015,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false,
       "text": "意图路由 +\n语义缓存",
@@ -399,7 +399,7 @@ fast/std/deep ^tx02040x
           "type": "arrow"
         }
       ],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false
     },
@@ -426,7 +426,7 @@ fast/std/deep ^tx02040x
       "versionNonce": 2517,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false,
       "text": "短路直接输出\n(反问/缓存直出)",
@@ -476,7 +476,7 @@ fast/std/deep ^tx02040x
           "type": "arrow"
         }
       ],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": "[[查询/03_本地向量混合检索.md]]",
       "locked": false
     },
@@ -503,7 +503,7 @@ fast/std/deep ^tx02040x
       "versionNonce": 3019,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false,
       "text": "本地混合检索\nDense+Sparse+ACL",
@@ -553,7 +553,7 @@ fast/std/deep ^tx02040x
           "type": "arrow"
         }
       ],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": "[[查询/04_HyDE假设检索.md]]",
       "locked": false
     },
@@ -580,7 +580,7 @@ fast/std/deep ^tx02040x
       "versionNonce": 3521,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false,
       "text": "HyDE 假设检索\n(fast跳过)",
@@ -630,7 +630,7 @@ fast/std/deep ^tx02040x
           "type": "arrow"
         }
       ],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": "[[查询/05_百炼MCP联网搜索.md]]",
       "locked": false
     },
@@ -657,7 +657,7 @@ fast/std/deep ^tx02040x
       "versionNonce": 4023,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false,
       "text": "百炼 MCP 联网\n(fast跳过)",
@@ -707,7 +707,7 @@ fast/std/deep ^tx02040x
           "type": "arrow"
         }
       ],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": "[[查询/06_知识图谱混合检索.md]]",
       "locked": false
     },
@@ -734,7 +734,7 @@ fast/std/deep ^tx02040x
       "versionNonce": 4525,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false,
       "text": "轻量图谱检索\n(深度图谱模式)",
@@ -788,7 +788,7 @@ fast/std/deep ^tx02040x
           "type": "arrow"
         }
       ],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": "[[查询/07_RRF倒数排名融合.md]]",
       "locked": false
     },
@@ -815,7 +815,7 @@ fast/std/deep ^tx02040x
       "versionNonce": 5027,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false,
       "text": "RRF 融合\n(向量+HyDE)",
@@ -885,7 +885,7 @@ fast/std/deep ^tx02040x
           "type": "arrow"
         }
       ],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": "[[查询/08_跨编码器精排与父块回捞.md]]",
       "locked": false
     },
@@ -912,16 +912,16 @@ fast/std/deep ^tx02040x
       "versionNonce": 5529,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false,
-      "text": "8K Reranker\n截断+父块回捞",
+      "text": "跨编码器精排\n截断+父块回捞",
       "fontSize": 18,
       "fontFamily": 1,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "nd02020x",
-      "originalText": "8K Reranker\n截断+父块回捞",
+      "originalText": "跨编码器精排\n截断+父块回捞",
       "lineHeight": 1.25
     },
     {
@@ -962,7 +962,7 @@ fast/std/deep ^tx02040x
           "type": "arrow"
         }
       ],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": "[[查询/09_反思重检与查询扩展.md]]",
       "locked": false
     },
@@ -989,7 +989,7 @@ fast/std/deep ^tx02040x
       "versionNonce": 6031,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false,
       "text": "Agentic 反思\n低分扩展重检",
@@ -1035,7 +1035,7 @@ fast/std/deep ^tx02040x
           "type": "arrow"
         }
       ],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false
     },
@@ -1062,7 +1062,7 @@ fast/std/deep ^tx02040x
       "versionNonce": 6533,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false,
       "text": "MongoDB 父块库\n(Small-to-Big)",
@@ -1116,7 +1116,7 @@ fast/std/deep ^tx02040x
           "type": "arrow"
         }
       ],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": "[[查询/10_答案生成与角标溯源.md]]",
       "locked": false
     },
@@ -1143,7 +1143,7 @@ fast/std/deep ^tx02040x
       "versionNonce": 7035,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false,
       "text": "角标溯源生成\n写回缓存+观测",
@@ -1189,7 +1189,7 @@ fast/std/deep ^tx02040x
           "type": "arrow"
         }
       ],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false
     },
@@ -1216,7 +1216,7 @@ fast/std/deep ^tx02040x
       "versionNonce": 7537,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false,
       "text": "Redis 语义缓存\n(按租户隔离)",
@@ -1262,7 +1262,7 @@ fast/std/deep ^tx02040x
           "type": "arrow"
         }
       ],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false
     },
@@ -1289,7 +1289,7 @@ fast/std/deep ^tx02040x
       "versionNonce": 8039,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false,
       "text": "SSE 流式答案\n+ 引用图片",
@@ -1305,7 +1305,7 @@ fast/std/deep ^tx02040x
       "id": "ar02032x",
       "type": "arrow",
       "x": 291.5,
-      "y": 515,
+      "y": 515.0,
       "width": 90.5,
       "height": 0,
       "angle": 0,
@@ -1326,7 +1326,7 @@ fast/std/deep ^tx02040x
       "versionNonce": 8290,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false,
       "points": [
@@ -1336,7 +1336,7 @@ fast/std/deep ^tx02040x
         ],
         [
           90.5,
-          0
+          0.0
         ]
       ],
       "lastCommittedPoint": null,
@@ -1357,7 +1357,7 @@ fast/std/deep ^tx02040x
       "id": "ar02033x",
       "type": "arrow",
       "x": 618.0,
-      "y": 515,
+      "y": 515.0,
       "width": 84.0,
       "height": 0,
       "angle": 0,
@@ -1378,7 +1378,7 @@ fast/std/deep ^tx02040x
       "versionNonce": 8541,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false,
       "points": [
@@ -1388,7 +1388,7 @@ fast/std/deep ^tx02040x
         ],
         [
           84.0,
-          0
+          0.0
         ]
       ],
       "lastCommittedPoint": null,
@@ -1408,10 +1408,10 @@ fast/std/deep ^tx02040x
     {
       "id": "ar02034x",
       "type": "arrow",
-      "x": 536,
-      "y": 464.0,
-      "width": 82.0,
-      "height": 216.0,
+      "x": 535,
+      "y": 468,
+      "width": 85.0,
+      "height": 220.0,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -1435,7 +1435,7 @@ fast/std/deep ^tx02040x
           "type": "text"
         }
       ],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false,
       "points": [
@@ -1444,8 +1444,8 @@ fast/std/deep ^tx02040x
           0.0
         ],
         [
-          82.0,
-          -216.0
+          85,
+          -220
         ]
       ],
       "lastCommittedPoint": null,
@@ -1465,8 +1465,8 @@ fast/std/deep ^tx02040x
     {
       "id": "tx02035x",
       "type": "text",
-      "x": 519.65,
-      "y": 357.43,
+      "x": 524.25,
+      "y": 348.62,
       "width": 106.5,
       "height": 18.75,
       "angle": 0,
@@ -1485,7 +1485,7 @@ fast/std/deep ^tx02040x
       "versionNonce": 9043,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false,
       "text": "低分反问/拒答",
@@ -1500,10 +1500,10 @@ fast/std/deep ^tx02040x
     {
       "id": "ar02036x",
       "type": "arrow",
-      "x": 784,
-      "y": 464.0,
-      "width": 82.0,
-      "height": 216.0,
+      "x": 785,
+      "y": 468,
+      "width": 85.0,
+      "height": 220.0,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -1527,7 +1527,7 @@ fast/std/deep ^tx02040x
           "type": "text"
         }
       ],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false,
       "points": [
@@ -1536,8 +1536,8 @@ fast/std/deep ^tx02040x
           0.0
         ],
         [
-          -82.0,
-          -216.0
+          -85,
+          -220
         ]
       ],
       "lastCommittedPoint": null,
@@ -1557,8 +1557,8 @@ fast/std/deep ^tx02040x
     {
       "id": "tx02037x",
       "type": "text",
-      "x": 714.1,
-      "y": 357.43,
+      "x": 709.5,
+      "y": 348.62,
       "width": 66.0,
       "height": 18.75,
       "angle": 0,
@@ -1577,7 +1577,7 @@ fast/std/deep ^tx02040x
       "versionNonce": 9545,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false,
       "text": "缓存直出",
@@ -1592,10 +1592,10 @@ fast/std/deep ^tx02040x
     {
       "id": "ar02038x",
       "type": "arrow",
-      "x": 892,
-      "y": 477,
+      "x": 915,
+      "y": 482,
       "width": 150.0,
-      "height": 259.0,
+      "height": 250.0,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -1614,7 +1614,7 @@ fast/std/deep ^tx02040x
       "versionNonce": 9796,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false,
       "points": [
@@ -1623,8 +1623,8 @@ fast/std/deep ^tx02040x
           0.0
         ],
         [
-          150.0,
-          -259
+          150,
+          -250
         ]
       ],
       "lastCommittedPoint": null,
@@ -1644,10 +1644,10 @@ fast/std/deep ^tx02040x
     {
       "id": "ar02039x",
       "type": "arrow",
-      "x": 936.0,
-      "y": 501,
-      "width": 106.0,
-      "height": 83.0,
+      "x": 932,
+      "y": 502,
+      "width": 114.0,
+      "height": 80.0,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -1671,7 +1671,7 @@ fast/std/deep ^tx02040x
           "type": "text"
         }
       ],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false,
       "points": [
@@ -1680,8 +1680,8 @@ fast/std/deep ^tx02040x
           0.0
         ],
         [
-          106.0,
-          -83
+          114,
+          -80
         ]
       ],
       "lastCommittedPoint": null,
@@ -1702,7 +1702,7 @@ fast/std/deep ^tx02040x
       "id": "tx02040x",
       "type": "text",
       "x": 895.25,
-      "y": 450.12,
+      "y": 452.62,
       "width": 187.5,
       "height": 18.75,
       "angle": 0,
@@ -1721,7 +1721,7 @@ fast/std/deep ^tx02040x
       "versionNonce": 10298,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false,
       "text": "fast/std/deep",
@@ -1736,10 +1736,10 @@ fast/std/deep ^tx02040x
     {
       "id": "ar02041x",
       "type": "arrow",
-      "x": 936.0,
-      "y": 529,
-      "width": 106.0,
-      "height": 83.0,
+      "x": 932,
+      "y": 528,
+      "width": 114.0,
+      "height": 80.0,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -1758,7 +1758,7 @@ fast/std/deep ^tx02040x
       "versionNonce": 10549,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false,
       "points": [
@@ -1767,8 +1767,8 @@ fast/std/deep ^tx02040x
           0.0
         ],
         [
-          106.0,
-          83
+          114,
+          80
         ]
       ],
       "lastCommittedPoint": null,
@@ -1788,10 +1788,10 @@ fast/std/deep ^tx02040x
     {
       "id": "ar02042x",
       "type": "arrow",
-      "x": 892,
-      "y": 553,
+      "x": 915,
+      "y": 548,
       "width": 150.0,
-      "height": 259.0,
+      "height": 250.0,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -1810,7 +1810,7 @@ fast/std/deep ^tx02040x
       "versionNonce": 10800,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false,
       "points": [
@@ -1819,8 +1819,8 @@ fast/std/deep ^tx02040x
           0.0
         ],
         [
-          150.0,
-          259
+          150,
+          250
         ]
       ],
       "lastCommittedPoint": null,
@@ -1840,10 +1840,10 @@ fast/std/deep ^tx02040x
     {
       "id": "ar02043x",
       "type": "arrow",
-      "x": 1278.0,
-      "y": 214,
-      "width": 104.0,
-      "height": 77.0,
+      "x": 1266,
+      "y": 224,
+      "width": 129.0,
+      "height": 58.0,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -1862,7 +1862,7 @@ fast/std/deep ^tx02040x
       "versionNonce": 11051,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false,
       "points": [
@@ -1871,8 +1871,8 @@ fast/std/deep ^tx02040x
           0.0
         ],
         [
-          104.0,
-          77
+          129,
+          58
         ]
       ],
       "lastCommittedPoint": null,
@@ -1892,10 +1892,10 @@ fast/std/deep ^tx02040x
     {
       "id": "ar02044x",
       "type": "arrow",
-      "x": 1278.0,
-      "y": 396,
-      "width": 104.0,
-      "height": 77.0,
+      "x": 1266,
+      "y": 386,
+      "width": 129.0,
+      "height": 58.0,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -1914,7 +1914,7 @@ fast/std/deep ^tx02040x
       "versionNonce": 11302,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false,
       "points": [
@@ -1923,8 +1923,8 @@ fast/std/deep ^tx02040x
           0.0
         ],
         [
-          104.0,
-          -77
+          129,
+          -58
         ]
       ],
       "lastCommittedPoint": null,
@@ -1944,10 +1944,10 @@ fast/std/deep ^tx02040x
     {
       "id": "ar02045x",
       "type": "arrow",
-      "x": 1618.0,
-      "y": 323,
-      "width": 134.0,
-      "height": 156.0,
+      "x": 1592,
+      "y": 338,
+      "width": 143.0,
+      "height": 142.0,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -1966,7 +1966,7 @@ fast/std/deep ^tx02040x
       "versionNonce": 11553,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false,
       "points": [
@@ -1975,8 +1975,8 @@ fast/std/deep ^tx02040x
           0.0
         ],
         [
-          134.0,
-          156
+          143,
+          142
         ]
       ],
       "lastCommittedPoint": null,
@@ -1996,10 +1996,10 @@ fast/std/deep ^tx02040x
     {
       "id": "ar02046x",
       "type": "arrow",
-      "x": 1278.0,
-      "y": 608,
-      "width": 434.0,
-      "height": 79.0,
+      "x": 1274,
+      "y": 605,
+      "width": 442.0,
+      "height": 80.0,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -2018,7 +2018,7 @@ fast/std/deep ^tx02040x
       "versionNonce": 11804,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false,
       "points": [
@@ -2027,8 +2027,8 @@ fast/std/deep ^tx02040x
           0.0
         ],
         [
-          434.0,
-          -79
+          442,
+          -80
         ]
       ],
       "lastCommittedPoint": null,
@@ -2048,10 +2048,10 @@ fast/std/deep ^tx02040x
     {
       "id": "ar02047x",
       "type": "arrow",
-      "x": 1278.0,
-      "y": 810,
-      "width": 474.0,
-      "height": 259.0,
+      "x": 1266,
+      "y": 804,
+      "width": 469.0,
+      "height": 254.0,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -2070,7 +2070,7 @@ fast/std/deep ^tx02040x
       "versionNonce": 12055,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false,
       "points": [
@@ -2079,8 +2079,8 @@ fast/std/deep ^tx02040x
           0.0
         ],
         [
-          474.0,
-          -259
+          469,
+          -254
         ]
       ],
       "lastCommittedPoint": null,
@@ -2100,8 +2100,8 @@ fast/std/deep ^tx02040x
     {
       "id": "ar02048x",
       "type": "arrow",
-      "x": 1875,
-      "y": 466.0,
+      "x": 1882,
+      "y": 466,
       "width": 0,
       "height": 147.0,
       "angle": 0,
@@ -2127,7 +2127,7 @@ fast/std/deep ^tx02040x
           "type": "text"
         }
       ],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false,
       "points": [
@@ -2137,7 +2137,7 @@ fast/std/deep ^tx02040x
         ],
         [
           0,
-          -147.0
+          -147
         ]
       ],
       "lastCommittedPoint": null,
@@ -2157,8 +2157,8 @@ fast/std/deep ^tx02040x
     {
       "id": "tx02049x",
       "type": "text",
-      "x": 1808.25,
-      "y": 383.12,
+      "x": 1815.25,
+      "y": 415.46,
       "width": 133.5,
       "height": 18.75,
       "angle": 0,
@@ -2177,7 +2177,7 @@ fast/std/deep ^tx02040x
       "versionNonce": 12557,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false,
       "text": "低分(<0.40)",
@@ -2192,8 +2192,8 @@ fast/std/deep ^tx02040x
     {
       "id": "ar02050x",
       "type": "arrow",
-      "x": 1785,
-      "y": 319.0,
+      "x": 1778,
+      "y": 319,
       "width": 0,
       "height": 147.0,
       "angle": 0,
@@ -2219,7 +2219,7 @@ fast/std/deep ^tx02040x
           "type": "text"
         }
       ],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false,
       "points": [
@@ -2229,7 +2229,7 @@ fast/std/deep ^tx02040x
         ],
         [
           0,
-          147.0
+          147
         ]
       ],
       "lastCommittedPoint": null,
@@ -2249,8 +2249,8 @@ fast/std/deep ^tx02040x
     {
       "id": "tx02051x",
       "type": "text",
-      "x": 1718.25,
-      "y": 383.12,
+      "x": 1711.25,
+      "y": 350.79,
       "width": 133.5,
       "height": 18.75,
       "angle": 0,
@@ -2269,7 +2269,7 @@ fast/std/deep ^tx02040x
       "versionNonce": 13059,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false,
       "text": "重检四路(≤1次)",
@@ -2284,7 +2284,7 @@ fast/std/deep ^tx02040x
     {
       "id": "ar02052x",
       "type": "arrow",
-      "x": 1830,
+      "x": 1830.0,
       "y": 712.0,
       "width": 0,
       "height": 144.0,
@@ -2311,7 +2311,7 @@ fast/std/deep ^tx02040x
           "type": "text"
         }
       ],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false,
       "points": [
@@ -2320,7 +2320,7 @@ fast/std/deep ^tx02040x
           0.0
         ],
         [
-          0,
+          0.0,
           -144.0
         ]
       ],
@@ -2361,7 +2361,7 @@ fast/std/deep ^tx02040x
       "versionNonce": 13561,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false,
       "text": "父块回捞",
@@ -2377,7 +2377,7 @@ fast/std/deep ^tx02040x
       "id": "ar02054x",
       "type": "arrow",
       "x": 1948.0,
-      "y": 515,
+      "y": 515.0,
       "width": 94.0,
       "height": 0,
       "angle": 0,
@@ -2398,7 +2398,7 @@ fast/std/deep ^tx02040x
       "versionNonce": 13812,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false,
       "points": [
@@ -2408,7 +2408,7 @@ fast/std/deep ^tx02040x
         ],
         [
           94.0,
-          0
+          0.0
         ]
       ],
       "lastCommittedPoint": null,
@@ -2429,7 +2429,7 @@ fast/std/deep ^tx02040x
       "id": "ar02055x",
       "type": "arrow",
       "x": 2278.0,
-      "y": 515,
+      "y": 515.0,
       "width": 100.5,
       "height": 0,
       "angle": 0,
@@ -2450,7 +2450,7 @@ fast/std/deep ^tx02040x
       "versionNonce": 14063,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false,
       "points": [
@@ -2460,7 +2460,7 @@ fast/std/deep ^tx02040x
         ],
         [
           100.5,
-          0
+          0.0
         ]
       ],
       "lastCommittedPoint": null,
@@ -2480,7 +2480,7 @@ fast/std/deep ^tx02040x
     {
       "id": "ar02056x",
       "type": "arrow",
-      "x": 2160,
+      "x": 2160.0,
       "y": 568.0,
       "width": 0,
       "height": 144.0,
@@ -2507,7 +2507,7 @@ fast/std/deep ^tx02040x
           "type": "text"
         }
       ],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false,
       "points": [
@@ -2516,7 +2516,7 @@ fast/std/deep ^tx02040x
           0.0
         ],
         [
-          0,
+          0.0,
           144.0
         ]
       ],
@@ -2557,7 +2557,7 @@ fast/std/deep ^tx02040x
       "versionNonce": 14565,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1700000000000,
+      "updated": 1796020242450,
       "link": null,
       "locked": false,
       "text": "写回缓存",
